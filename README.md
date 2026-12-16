@@ -8,6 +8,14 @@ Open **`twz`** in a terminal to see what’s using your computer. Choose **`twz 
 
 ## Install
 
+**[Download the universal installer for TaskWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/TaskWiz-Setup.ewz)**
+
+Windows x64 · Linux x64 · macOS Intel and Apple silicon
+
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/#download). StartWiz opens with TaskWiz selected and downloads it after you confirm. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+
+[Download offline app (.ewz)](https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/TaskWiz.ewz). Run the downloaded app with [ExeWiz 0.5.0](https://batchrouter.github.io/ExeWiz/#download). [Offline app SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/SHA256SUMS)
+
 Choose the archive for your system in [TaskWiz releases](https://github.com/BatchRouter/TaskWiz/releases) and compare its SHA-256 digest with the corresponding entry in `SHA256SUMS`. You can extract the archive to a new folder and run the tool directly. If you prefer a per-user installation, download the corresponding installer script from the same release and check its digest too.
 
 | Platform | Native archive | Installer for v0.1.0 |

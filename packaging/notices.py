@@ -124,6 +124,7 @@ def package_notices(package, sources):
                 files.add(directory / "fonts" / "Inter-LICENSE.txt")
         else:
             allowed_root = directory.parent
+            # DesignWiz's repository NOTICE links to the gallery font license.
             files.update(allowed_root / name for name in ("LICENSE", "NOTICE", "fonts/Inter-LICENSE.txt"))
     declared = package["license_file"]
     declared_path = (directory / declared).resolve() if declared else None
@@ -235,8 +236,8 @@ def render(target, packages):
         if repository and urlsplit(repository).scheme in {"https", "http"}:
             lines.append(f"  Project: {repository}")
         if git_source := pinned_git_source(package):
-            namespace, revision = git_source
-            lines.append(f"  Source revision: https://github.com/BatchRouter/{namespace}/tree/{revision}")
+            repository_name, revision = git_source
+            lines.append(f"  Source revision: https://github.com/BatchRouter/{repository_name}/tree/{revision}")
         notices, note = package_notices(package, sources)
         if note:
             lines.append(f"  {note}")
