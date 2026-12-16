@@ -1,0 +1,121 @@
+name: Pages
+
+on:
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: github-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Pages checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate and stage the site
+        env:
+          PRODUCT: ${{ github.event.repository.name }}
+        run: |
+          sh -n install.sh
+          pwsh -NoProfile -Command '
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD "install.ps1"), [ref]$null, [ref]$errors)
+            if ($errors) { $errors | Out-String | Write-Error; exit 1 }
+          '
+          mkdir -p "$RUNNER_TEMP/wiz-pages"
+          cp -a docs/. "$RUNNER_TEMP/wiz-pages/"
+          cp install.ps1 install.sh "$RUNNER_TEMP/wiz-pages/"
+          python3 - "$RUNNER_TEMP/wiz-pages" "$PRODUCT" <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from xml.etree import ElementTree
+          import json
+          import struct
+          import sys
+
+          site, name = Path(sys.argv[1]), sys.argv[2]
+          index = site / "index.html"
+          class Page(HTMLParser):
+              ids = []
+              links = []
+              canonical = None
+              def handle_starttag(self, tag, values):
+                  attrs = dict(values)
+                  if "id" in attrs:
+                      self.ids.append(attrs["id"])
+                  if tag in ("a", "link", "img", "script"):
+                      ref = attrs.get("href") or attrs.get("src")
+                      if ref and not urlsplit(ref).scheme:
+                          self.links.append(ref)
+                  if attrs.get("rel") == "canonical":
+                      self.canonical = attrs["href"]
+          page = Page()
+          page.feed(index.read_text(encoding="utf-8"))
+          assert len(page.ids) == len(set(page.ids))
+          assert {"main", "install", "usage", "actions-title"} <= set(page.ids)
+          for link in page.links:
+              url = urlsplit(link)
+              target = site / url.path if url.path else index
+              assert target.exists(), link
+              if target in (index, site) and url.fragment:
+                  assert url.fragment in page.ids, link
+          canonical = f"https://batchrouter.github.io/{name}/"
+          assert page.canonical == canonical
+          markup = index.read_text(encoding="utf-8")
+          for value in ("TaskWiz-Setup.ewz", "v0.3.0/TaskWiz.ewz", "/DocWiz/taskwiz/",
+                        "twz desktop", "twz list --json", "twz --demo"):
+              assert value in markup, value
+          schema = json.loads(markup.split('<script type="application/ld+json">', 1)[1].split('</script>', 1)[0])
+          assert schema["url"] == canonical and schema["softwareVersion"] == "0.1.0"
+          assert (site / f"assets/{name.lower()}.svg").read_bytes() == Path(f"assets/{name.lower()}.svg").read_bytes()
+          sitemap = ElementTree.parse(site / "sitemap.xml")
+          assert sitemap.findtext(".//{*}loc") == canonical
+          assert f"Sitemap: {canonical}sitemap.xml" in (site / "robots.txt").read_text()
+          image = (site / "assets/social-card.png").read_bytes()
+          assert image[:8] == b"\x89PNG\r\n\x1a\n"
+          assert struct.unpack_from(">II", image, 16) == (1200, 630)
+          preview = (site / "assets/taskwiz-desktop.png").read_bytes()
+          assert preview[:8] == b"\x89PNG\r\n\x1a\n"
+          width, height = struct.unpack_from(">II", preview, 16)
+          assert width >= 640 and height >= 360
+          for asset in (f"assets/{name.lower()}.svg", "assets/wiz-shell.css",
+                        "assets/wiz-inter.woff2", "assets/Inter-LICENSE.txt",
+                        "assets/wiz-analytics.js", "assets/wiz-analytics.css", ".nojekyll"):
+              assert (site / asset).is_file()
+          PY
+      - name: Configure GitHub Pages
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload website
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/wiz-pages/
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
