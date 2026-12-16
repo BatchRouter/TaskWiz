@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/taskwiz.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/product.css">
+  <!-- wiz:assets -->
+  <link rel="stylesheet" href="./assets/wiz-shell.css">
+  <link rel="stylesheet" href="./assets/wiz-analytics.css">
+  <script defer src="./assets/wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
+  <!-- /wiz:assets -->
+  <!-- wiz:seo -->
+  <title>TaskWiz | Desktop and Terminal Process Monitor</title>
+  <meta name="description" content="Inspect live CPU and memory usage in TaskWiz. Use the desktop, interactive terminal, or JSON output on Windows, macOS and Linux.">
+  <link rel="canonical" href="https://batchrouter.github.io/TaskWiz/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TaskWiz">
+  <meta property="og:title" content="TaskWiz | Desktop and Terminal Process Monitor">
+  <meta property="og:description" content="Inspect live CPU and memory usage in TaskWiz. Use the desktop, interactive terminal, or JSON output on Windows, macOS and Linux.">
+  <meta property="og:url" content="https://batchrouter.github.io/TaskWiz/">
+  <meta property="og:image" content="https://batchrouter.github.io/TaskWiz/assets/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TaskWiz process monitor for the desktop and terminal">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TaskWiz | Desktop and Terminal Process Monitor">
+  <meta name="twitter:description" content="Inspect live CPU and memory usage in TaskWiz. Use the desktop, interactive terminal, or JSON output on Windows, macOS and Linux.">
+  <meta name="twitter:image" content="https://batchrouter.github.io/TaskWiz/assets/social-card.png">
+  <meta name="twitter:image:alt" content="TaskWiz process monitor for the desktop and terminal">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TaskWiz",
+  "url": "https://batchrouter.github.io/TaskWiz/",
+  "description": "Inspect live CPU and memory usage in TaskWiz. Use the desktop, interactive terminal, or JSON output on Windows, macOS and Linux.",
+  "image": "https://batchrouter.github.io/TaskWiz/assets/social-card.png",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "softwareVersion": "0.1.0",
+  "publisher": {
+    "@type": "Organization",
+    "name": "BatchRouter",
+    "url": "https://batchrouter.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": 0
+  }
+}
+  </script>
+  <!-- /wiz:seo -->
+</head>
+<body data-wiz-product="taskwiz">
+<!-- wiz:header -->
+<header class="wiz-chrome wiz-header" data-wiz-product="taskwiz">
+  <a class="wiz-skip" href="#main">Skip to content</a>
+  <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
+    <a class="wiz-brand" href="./">
+      <img src="./assets/taskwiz.svg" width="32" height="32" alt="">
+      <span>TaskWiz</span>
+    </a>
+    <div class="wiz-nav-links">
+      <a href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+      <a href="https://batchrouter.github.io/DocWiz/taskwiz/">Docs</a>
+      <a href="https://github.com/BatchRouter/TaskWiz">GitHub</a>
+      <a class="wiz-action" href="#install">Install</a>
+    </div>
+  </nav>
+</header>
+<!-- /wiz:header -->
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="frame hero-grid">
+      <div class="hero-copy">
+        <h1 id="page-title">See what’s running.</h1>
+        <p>Monitor CPU and memory, filter the process list, and inspect individual tasks from your desktop or terminal.</p>
+        <div class="ewz-panel">
+          <a class="button button-primary ewz-download" href="https://github.com/BatchRouter/StartWiz/releases/latest/download/TaskWiz-Setup.ewz">Download universal installer <span class="ewz-extension">.ewz</span></a>
+          <p class="ewz-platforms">Windows x64 · macOS Intel and Apple Silicon · Linux x64</p>
+          <p>Open the file with <a href="https://github.com/BatchRouter/ExeWiz/releases/tag/v0.5.0">ExeWiz 0.5.0</a>. StartWiz opens with TaskWiz selected and downloads it after you confirm.</p>
+          <p><a href="https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS">Installer SHA-256 checksums</a></p>
+        </div>
+        <div class="actions">
+          <a href="#install">More ways to install</a>
+          <a class="button" href="#usage">See how to run it</a>
+        </div>
+      </div>
+      <figure class="terminal desktop-preview">
+        <img src="assets/taskwiz-desktop.png" width="1216" height="780" alt="TaskWiz desktop with CPU and memory readings, a sortable process list and details for a selected example task.">
+        <figcaption>TaskWiz desktop · synthetic demo data</figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="frame">
+    <section class="section" id="usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">Open TaskWiz</h2>
+      <div class="example-grid">
+        <article class="example">
+          <h3>Interactive terminal</h3>
+          <p>Browse, sort, and filter tasks in your terminal.</p>
+          <pre tabindex="0"><code>twz</code></pre>
+        </article>
+        <article class="example">
+          <h3>Desktop</h3>
+          <p>View system usage, a live process table, and task details.</p>
+          <pre tabindex="0"><code>twz desktop</code></pre>
+        </article>
+        <article class="example">
+          <h3>JSON snapshot</h3>
+          <p>Send a read-only process snapshot to a script.</p>
+          <pre tabindex="0"><code>twz list --json</code></pre>
+        </article>
+      </div>
+      <p>Run <code>twz --demo</code> or <code>twz --demo desktop</code> to explore with synthetic process data. End Task is disabled in demo mode.</p>
+      <p><a href="https://batchrouter.github.io/DocWiz/taskwiz/">TaskWiz command reference</a></p>
+    </section>
+    <section class="section" aria-labelledby="actions-title">
+      <h2 id="actions-title">Inspect and manage processes</h2>
+      <div class="feature-grid">
+        <article class="feature">
+          <h3>Windows and Linux</h3>
+          <p>End Task acts on a single eligible process after you select it and confirm. TaskWiz checks its identity again before acting.</p>
+        </article>
+        <article class="feature">
+          <h3>macOS</h3>
+          <p>Monitor system and per-process usage. TaskWiz runs in monitoring-only mode on macOS.</p>
+        </article>
+      </div>
+    </section>
+    <section class="section" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install TaskWiz v0.1.0</h2>
+      <div class="offline-download">
+        <h3>Offline bundle</h3>
+        <p>Download the offline package separately for installation without downloading TaskWiz at setup time.</p>
+        <p><a href="https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/TaskWiz.ewz">Download TaskWiz.ewz</a> · <a href="https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/SHA256SUMS">Offline bundle SHA-256 checksums</a></p>
+      </div>
+      <div class="install-grid">
+        <article class="install-card">
+          <h3>Windows x64</h3>
+          <p>Run in 64-bit PowerShell.</p>
+          <pre tabindex="0"><code>Invoke-WebRequest https://batchrouter.github.io/TaskWiz/install.ps1 -OutFile install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.1.0</code></pre>
+        </article>
+        <article class="install-card">
+          <h3>macOS and Linux</h3>
+          <p>Run in a POSIX shell with curl. Linux packages use glibc.</p>
+          <pre tabindex="0"><code>curl -fsSLo install.sh https://batchrouter.github.io/TaskWiz/install.sh
+sh ./install.sh v0.1.0</code></pre>
+        </article>
+      </div>
+      <p>Both scripts verify the archive using the release SHA-256 manifest. On macOS and Linux, add <code>${XDG_BIN_HOME:-$HOME/.local/bin}</code> to your <code>PATH</code>.</p>
+      <h3 class="notes">Portable archives</h3>
+      <ul class="downloads" role="list">
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/SHA256SUMS">Archive SHA-256 checksums</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+<!-- wiz:footer -->
+<footer class="wiz-chrome wiz-footer" data-wiz-product="taskwiz">
+  <div class="wiz-frame wiz-footer-inner">
+    <div class="wiz-footer-identity">
+      <a class="wiz-footer-home" href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+      <p>Made by <a href="https://batchrouter.com">BatchRouter</a></p>
+    </div>
+    <div class="wiz-footer-nav">
+      <nav aria-label="Wiz projects">
+        <ul class="wiz-footer-list" role="list">
+          <li><a href="https://batchrouter.github.io/StartWiz/">StartWiz</a></li>
+          <li><a href="https://batchrouter.github.io/SpaceWiz/">SpaceWiz</a></li>
+          <li><a href="https://batchrouter.github.io/SearchWiz/">SearchWiz</a></li>
+          <li><a href="https://batchrouter.github.io/CopyWiz/">CopyWiz</a></li>
+          <li><a href="https://batchrouter.github.io/ZipWiz/">ZipWiz</a></li>
+          <li><a href="https://batchrouter.github.io/McpWiz/">McpWiz</a></li>
+          <li><a href="https://batchrouter.github.io/CoreWiz/">CoreWiz</a></li>
+          <li><a href="https://batchrouter.github.io/DiskWiz/">DiskWiz</a></li>
+          <li><a href="https://batchrouter.github.io/ApiWiz/">ApiWiz</a></li>
+          <li><a href="https://batchrouter.github.io/GrepWiz/">GrepWiz</a></li>
+          <li><a href="https://batchrouter.github.io/HashWiz/">HashWiz</a></li>
+          <li><a href="https://batchrouter.github.io/WatchWiz/">WatchWiz</a></li>
+          <li><a href="https://batchrouter.github.io/BenchWiz/">BenchWiz</a></li>
+          <li><a href="./" aria-current="page">TaskWiz</a></li>
+          <li><a href="https://batchrouter.github.io/DocWiz/">DocWiz</a></li>
+          <li><a href="https://batchrouter.github.io/ShellWiz/">ShellWiz</a></li>
+          <li><a href="https://batchrouter.github.io/FileWiz/">FileWiz</a></li>
+          <li><a href="https://batchrouter.github.io/KeyWiz/">KeyWiz</a></li>
+          <li><a href="https://batchrouter.github.io/DesignWiz/">DesignWiz</a></li>
+        </ul>
+      </nav>
+      <nav class="wiz-project-links" aria-label="Project links">
+        <ul class="wiz-footer-list" role="list">
+          <li><a href="https://github.com/BatchRouter/TaskWiz">Source</a></li>
+          <li><a href="https://github.com/BatchRouter/TaskWiz/issues">Report an issue</a></li>
+          <li><a href="https://github.com/BatchRouter/TaskWiz/blob/main/LICENSE">License</a></li>
+          <li><a href="https://batchrouter.github.io/DocWiz/privacy/">Privacy</a></li>
+          <li><a href="./sitemap.xml">Sitemap</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+<!-- /wiz:footer -->
+</body>
+</html>

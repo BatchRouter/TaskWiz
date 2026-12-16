@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://batchrouter.github.io/TaskWiz/sitemap.xml
