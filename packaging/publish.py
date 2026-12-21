@@ -36,7 +36,7 @@ def checked_remote_assets(release, tag, expected):
 def publish(dist):
     version = manifest_version()
     tag = f"v{version}"
-    names = asset_names(version)
+    names = asset_names(version) | {f"{PRODUCT}-Setup.ewz"}
     files = list(dist.iterdir())
     if {path.name for path in files} != names or any(path.is_symlink() or not path.is_file() for path in files):
         raise ValueError("Local release asset set is incomplete or contains unexpected files")
