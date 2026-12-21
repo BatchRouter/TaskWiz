@@ -98,8 +98,30 @@ impl Preferences {
     fn save(&self) -> std::io::Result<()> {
         let path =
             path().ok_or_else(|| std::io::Error::other("No settings directory available"))?;
-        std::fs::create_dir_all(path.parent().unwrap())?;
-        std::fs::write(path, serde_json::to_vec_pretty(self)?)
+        self.save_to(&path)
+    }
+
+    fn save_to(&self, path: &std::path::Path) -> std::io::Result<()> {
+        use std::{fs, io::Write};
+        let directory = path.parent().unwrap();
+        fs::create_dir_all(directory)?;
+        let data = serde_json::to_vec_pretty(self)?;
+        let tmp = directory.join(format!(
+            ".view-{}-{}.tmp",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        let mut file = fs::File::create_new(&tmp)?;
+        let written = file.write_all(&data).and_then(|_| file.sync_all());
+        drop(file);
+        let result = written.and_then(|_| fs::rename(&tmp, path));
+        if result.is_err() {
+            let _ = fs::remove_file(tmp);
+        }
+        result
     }
 
     pub fn column_options(&mut self, ui: &mut Ui) {
@@ -217,4 +239,23 @@ impl Desktop {
             });
         });
     }
+}
+
+#[test]
+fn settings_replace_complete_files_and_clean_up_failed_writes() {
+    let dir = std::env::temp_dir().join(format!("taskwiz-prefs-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("view.json");
+    Preferences::default().save_to(&path).unwrap();
+    let next = Preferences {
+        interval: 500,
+        ..Default::default()
+    };
+    next.save_to(&path).unwrap();
+    assert!(serde_json::from_slice::<Preferences>(&std::fs::read(&path).unwrap()).unwrap() == next);
+    let collision = dir.join("directory");
+    std::fs::create_dir(&collision).unwrap();
+    assert!(next.save_to(&collision).is_err());
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+    std::fs::remove_dir_all(dir).unwrap();
 }

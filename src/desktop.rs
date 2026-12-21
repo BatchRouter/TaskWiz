@@ -197,11 +197,7 @@ impl Desktop {
             let storage_page = matches!(self.page, Page::Storage | Page::Health);
             self.volumes
                 .poll(ctx, storage_page && self.volumes.due(15), storage::volumes);
-            self.services.poll(
-                ctx,
-                self.page == Page::Services && self.services.due(10),
-                services::read,
-            );
+            self.poll_services(ctx, self.page == Page::Services && self.services.due(10));
             self.hardware.poll(
                 ctx,
                 matches!(self.page, Page::Health | Page::Performance) && self.hardware.due(5),

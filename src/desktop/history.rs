@@ -1,9 +1,13 @@
 use super::*;
 
+// Keep every active name, even on hosts with more than this many processes.
+const HISTORY_LIMIT: usize = 4096;
+
 #[derive(Default)]
 pub struct Usage {
     pub totals: [u64; 3],
     pub peak: u64,
+    last_seen: Option<Instant>,
 }
 
 pub fn record(apps: &mut HashMap<String, Usage>, previous: Option<&Snapshot>, current: &Snapshot) {
@@ -12,8 +16,10 @@ pub fn record(apps: &mut HashMap<String, Usage>, previous: Option<&Snapshot>, cu
         .flat_map(|s| &s.tasks)
         .map(|t| (t.id, t))
         .collect();
+    let now = Instant::now();
     for task in &current.tasks {
         let app = apps.entry(task.name.clone()).or_default();
+        app.last_seen = Some(now);
         app.peak = app.peak.max(task.memory);
         if task.id.started != 0
             && let Some(old) = prior.get(&task.id)
@@ -24,6 +30,27 @@ pub fn record(apps: &mut HashMap<String, Usage>, previous: Option<&Snapshot>, cu
             }
         }
     }
+    if apps.len() > HISTORY_LIMIT {
+        let mut stale: Vec<_> = apps
+            .iter()
+            .filter(|(_, usage)| usage.last_seen != Some(now))
+            .map(|(name, usage)| (usage.last_seen, name.clone()))
+            .collect();
+        stale.sort_unstable();
+        for (_, name) in stale.into_iter().take(apps.len() - HISTORY_LIMIT) {
+            apps.remove(&name);
+        }
+    }
+}
+
+#[test]
+fn history_retains_active_names_during_churn() {
+    let mut apps: HashMap<_, _> = (0..HISTORY_LIMIT)
+        .map(|i| (i.to_string(), Usage::default()))
+        .collect();
+    record(&mut apps, None, &crate::demo_snapshot(0));
+    assert_eq!(apps.len(), HISTORY_LIMIT);
+    assert!(apps.contains_key("TaskWiz"));
 }
 
 #[test]

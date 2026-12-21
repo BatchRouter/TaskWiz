@@ -386,7 +386,7 @@ impl Desktop {
         let mut rows: Vec<_> = self
             .apps
             .iter()
-            .filter(|(k, _)| k.to_lowercase().contains(&q))
+            .filter(|(k, _)| q.is_empty() || k.to_lowercase().contains(&q))
             .collect();
         let key = |v: &history::Usage| {
             if self.history_sort == 3 {
@@ -425,6 +425,9 @@ impl Desktop {
             ui.separator();
             for (name, app) in &rows {
                 let (rect, _) = ui.allocate_exact_size(vec2(width, 26.), Sense::hover());
+                if !ui.is_rect_visible(rect) {
+                    continue;
+                }
                 let mut cell = rect;
                 cell.max.x -= value * 4.;
                 cell_label(ui, cell, name, Align::Min, p.text);
@@ -692,7 +695,7 @@ impl Desktop {
                     )
                     .clicked()
                 {
-                    self.services.poll(ui.ctx(), true, services::read);
+                    self.poll_services(ui.ctx(), true);
                 }
                 search(
                     ui,
@@ -725,22 +728,13 @@ impl Desktop {
             .iter()
             .filter(|s| (!self.prefs.running || s.running()) && s.matches(&query))
             .collect();
-        let service_age = self
-            .services
-            .updated
-            .zip(self.history.back())
-            .map_or(0, |(t, sample)| {
-                sample.at.saturating_duration_since(t).as_secs()
-            });
         let mut tree = ServiceTree {
             by_name: list.iter().map(|s| (s.name.as_str(), s)).collect(),
             tasks: self
                 .snapshot
                 .iter()
                 .flat_map(|s| &s.tasks)
-                // Never offer a process that started after this service snapshot.
-                .filter(|t| self.demo || t.runtime >= service_age)
-                .map(|t| (t.id.pid, t))
+                .map(|t| (t.id, t))
                 .collect(),
             selected: None,
             p,
@@ -816,7 +810,7 @@ fn service_label(ui: &mut Ui, s: &Service, p: Palette) {
 
 struct ServiceTree<'a> {
     by_name: HashMap<&'a str, &'a Service>,
-    tasks: HashMap<u32, &'a Task>,
+    tasks: HashMap<Identity, &'a Task>,
     selected: Option<Identity>,
     p: Palette,
 }
@@ -827,7 +821,7 @@ impl<'a> ServiceTree<'a> {
             caption(ui, "No PID", self.p.muted);
             return;
         }
-        let task = self.tasks.get(&s.pid);
+        let task = s.task(&self.tasks);
         if ui
             .add_enabled(
                 task.is_some(),
@@ -852,7 +846,7 @@ impl<'a> ServiceTree<'a> {
                 if s.pid > 0 {
                     ui.horizontal(|ui| {
                         self.pid(ui, s);
-                        if let Some(t) = self.tasks.get(&s.pid) {
+                        if let Some(t) = s.task(&self.tasks) {
                             ui.add(
                                 egui::Label::new(format!(
                                     "{}    {:.1}% CPU    {}",

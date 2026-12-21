@@ -27,7 +27,7 @@ impl<T: Send + 'static> Probe<T> {
         &mut self,
         ctx: &eframe::egui::Context,
         due: bool,
-        read: fn() -> Result<T, String>,
+        read: impl FnOnce() -> Result<T, String> + Send + 'static,
     ) {
         if let Some(rx) = &self.pending {
             self.result = Some(match rx.try_recv() {
