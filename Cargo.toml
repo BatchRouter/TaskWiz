@@ -13,7 +13,7 @@ categories = ["command-line-utilities", "visualization"]
 
 [features]
 default = ["desktop"]
-desktop = ["dep:eframe", "dep:wiz-ui", "dep:wiz-icons"]
+desktop = ["dep:eframe", "dep:wiz-ui", "dep:wiz-icons", "sysinfo/disk", "sysinfo/network", "sysinfo/component", "sysinfo/gpu"]
 
 [dependencies]
 clap = { version = "4.5", features = ["derive"] }

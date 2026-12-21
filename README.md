@@ -52,6 +52,19 @@ twz desktop --demo
 | ? | Open keyboard help |
 | q or Ctrl+C | Quit |
 
+### Desktop pages
+
+Open **View** on Processes to choose columns, compact rows, activity charts and the details pane. Press Ctrl+F or ⌘F to search. **Settings** lets you save the opening page, view options, refresh interval (0.5 to 5 seconds), chart history (30 seconds to 5 minutes) and low-space threshold. Demo mode keeps changes in memory.
+
+- **Performance** shows logical CPU activity, memory, swap, uptime, process I/O and available graphics counters.
+- **App history** adds up observed CPU time and I/O by process name. Peak memory is the largest single instance observed. Reset clears the session totals.
+- **[Services](docs/assets/taskwiz-services.png)** shows running services by default. Expand a service to see its process, dependencies, dependents and shared process where available. Select its PID to inspect it in Processes. Windows uses PowerShell and CIM. Linux shows loaded systemd services and their Requires and Wants links. On macOS, launchd lists jobs in the current domain without dependency links.
+- **[Storage](docs/assets/taskwiz-storage.png)** shows capacity, available space and device I/O counters where reported. Choose **Check SMART** to read physical drive health with [smartmontools](https://www.smartmontools.org/). TaskWiz looks for a standard installation of `smartctl` with JSON support. It requests no extra privileges and starts no self-test. A drive can be unavailable because it is asleep, access is restricted or the device does not expose SMART data.
+- **Network** shows traffic, error counters and addresses for each interface. Virtual adapters can count the same traffic more than once.
+- **Health** brings together space warnings, available memory, network errors, the latest SMART result and temperature sensors that the OS exposes.
+
+Services refresh every 10 seconds, volumes every 15 seconds and hardware sensors every 5 seconds while their pages are open. SMART runs on request. Pause freezes the view. TaskWiz keeps only the newest process sample while paused.
+
 In the desktop app, click a heading to sort, then choose a row to see its executable path, parent PID, memory, CPU and I/O activity. The row selection follows the same process when the order changes. The desktop uses [DesignWiz](https://batchrouter.github.io/DesignWiz/) icons and [CoreWiz](https://github.com/BatchRouter/CoreWiz) controls.
 
 ## What the numbers mean

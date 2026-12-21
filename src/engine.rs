@@ -25,6 +25,8 @@ impl Counters {
 
 pub struct Engine {
     system: Option<System>,
+    #[cfg(feature = "desktop")]
+    pub network: Option<sysinfo::Networks>,
     platform: platform::Sampler,
     previous_time: Option<Instant>,
     previous: HashMap<Identity, Counters>,
@@ -34,6 +36,8 @@ impl Engine {
     pub fn new() -> Self {
         Self {
             system: System::new().ok(),
+            #[cfg(feature = "desktop")]
+            network: None,
             platform: platform::Sampler::new(),
             previous_time: None,
             previous: HashMap::new(),
@@ -47,7 +51,7 @@ impl Engine {
         let Some(system) = self.system.as_mut() else {
             return Snapshot::default();
         };
-        system.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram());
+        system.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram().with_swap());
         system.refresh_cpu_usage();
         system.refresh_processes_specifics(
             ProcessesToUpdate::All,
@@ -109,6 +113,10 @@ impl Engine {
                 read_per_sec: rates.1,
                 write_per_sec: rates.2,
                 can_end,
+                #[cfg(feature = "desktop")]
+                totals: [counters.cpu_ms, counters.read, counters.written],
+                #[cfg(feature = "desktop")]
+                runtime: process.run_time(),
             });
         }
         self.previous = current;
@@ -118,6 +126,8 @@ impl Engine {
             memory_used: system.used_memory(),
             memory_total: system.total_memory(),
             tasks,
+            #[cfg(feature = "desktop")]
+            machine: crate::machine::Machine::sample(system, self.network.as_mut(), elapsed),
         }
     }
 }
