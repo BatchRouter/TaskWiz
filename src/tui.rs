@@ -944,6 +944,8 @@ mod tests {
             memory_used: 4 * (1 << 30),
             memory_total: 16 * (1 << 30),
             tasks,
+            #[cfg(feature = "desktop")]
+            machine: Default::default(),
         }
     }
 

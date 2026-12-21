@@ -44,7 +44,7 @@
     "macOS",
     "Linux"
   ],
-  "softwareVersion": "0.1.0",
+  "softwareVersion": "0.2.0",
   "publisher": {
     "@type": "Organization",
     "name": "BatchRouter",
@@ -83,10 +83,9 @@
         <h1 id="page-title">See what’s running.</h1>
         <p>Monitor CPU and memory, filter the process list, and inspect individual tasks from your desktop or terminal.</p>
         <div class="ewz-panel">
-          <a class="button button-primary ewz-download" href="https://github.com/BatchRouter/StartWiz/releases/latest/download/TaskWiz-Setup.ewz">Download universal installer <span class="ewz-extension">.ewz</span></a>
+          <a class="button button-primary ewz-download" href="#archives">Download TaskWiz v0.2.0</a>
           <p class="ewz-platforms">Windows x64 · macOS Intel and Apple Silicon · Linux x64</p>
-          <p>Open the file with <a href="https://github.com/BatchRouter/ExeWiz/releases/tag/v0.5.0">ExeWiz 0.5.0</a>. StartWiz opens with TaskWiz selected and downloads it after you confirm.</p>
-          <p><a href="https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS">Installer SHA-256 checksums</a></p>
+          <p>Extract the archive to run TaskWiz directly, or use the installer for your platform.</p>
         </div>
         <div class="actions">
           <a href="#install">More ways to install</a>
@@ -110,7 +109,7 @@
         </article>
         <article class="example">
           <h3>Desktop</h3>
-          <p>View system usage, a live process table, and task details.</p>
+          <p>Explore service dependencies, check disk space and drive health, and customize live charts.</p>
           <pre tabindex="0"><code>twz desktop</code></pre>
         </article>
         <article class="example">
@@ -136,34 +135,29 @@
       </div>
     </section>
     <section class="section" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install TaskWiz v0.1.0</h2>
-      <div class="offline-download">
-        <h3>Offline bundle</h3>
-        <p>Download the offline package separately for installation without downloading TaskWiz at setup time.</p>
-        <p><a href="https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/TaskWiz.ewz">Download TaskWiz.ewz</a> · <a href="https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/SHA256SUMS">Offline bundle SHA-256 checksums</a></p>
-      </div>
+      <h2 id="install-title">Install TaskWiz v0.2.0</h2>
       <div class="install-grid">
         <article class="install-card">
           <h3>Windows x64</h3>
           <p>Run in 64-bit PowerShell.</p>
-          <pre tabindex="0"><code>Invoke-WebRequest https://batchrouter.github.io/TaskWiz/install.ps1 -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.1.0</code></pre>
+          <pre tabindex="0"><code>Invoke-WebRequest https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/install.ps1 -OutFile install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.0</code></pre>
         </article>
         <article class="install-card">
           <h3>macOS and Linux</h3>
           <p>Run in a POSIX shell with curl. Linux packages use glibc.</p>
-          <pre tabindex="0"><code>curl -fsSLo install.sh https://batchrouter.github.io/TaskWiz/install.sh
-sh ./install.sh v0.1.0</code></pre>
+          <pre tabindex="0"><code>curl -fsSLo install.sh https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/install.sh
+sh ./install.sh v0.2.0</code></pre>
         </article>
       </div>
       <p>Both scripts verify the archive using the release SHA-256 manifest. On macOS and Linux, add <code>${XDG_BIN_HOME:-$HOME/.local/bin}</code> to your <code>PATH</code>.</p>
-      <h3 class="notes">Portable archives</h3>
+      <h3 class="notes" id="archives">Portable archives</h3>
       <ul class="downloads" role="list">
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/taskwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.1.0/SHA256SUMS">Archive SHA-256 checksums</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/taskwiz-0.2.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/taskwiz-0.2.0-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/taskwiz-0.2.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/taskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.0/SHA256SUMS">Archive SHA-256 checksums</a></li>
       </ul>
     </section>
   </div>
