@@ -249,7 +249,15 @@ fn dispatch(cli: Cli) -> Result<(), String> {
 }
 
 pub fn run() -> ExitCode {
-    match dispatch(Cli::parse()) {
+    let mut args = std::env::args_os();
+    let mut program = args.next().unwrap_or_default();
+    if std::path::Path::new(&program)
+        .file_stem()
+        .is_some_and(|stem| stem.eq_ignore_ascii_case("ewz-cli"))
+    {
+        program = "twz".into();
+    }
+    match dispatch(Cli::parse_from(std::iter::once(program).chain(args))) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             eprintln!("TaskWiz: {message}");
