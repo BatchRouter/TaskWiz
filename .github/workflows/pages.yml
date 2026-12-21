@@ -44,6 +44,8 @@ jobs:
           import json
           import struct
           import sys
+          sys.path.insert(0, "packaging")
+          from release import asset_names, manifest_version
 
           site, name = Path(sys.argv[1]), sys.argv[2]
           index = site / "index.html"
@@ -74,11 +76,15 @@ jobs:
           canonical = f"https://batchrouter.github.io/{name}/"
           assert page.canonical == canonical
           markup = index.read_text(encoding="utf-8")
-          for value in ("TaskWiz-Setup.ewz", "v0.3.0/TaskWiz.ewz", "/DocWiz/taskwiz/",
+          version = manifest_version()
+          for asset in asset_names(version):
+              url = f"https://github.com/BatchRouter/{name}/releases/download/v{version}/{asset}"
+              assert url in markup, url
+          for value in (f"Download TaskWiz v{version}", "/DocWiz/taskwiz/",
                         "twz desktop", "twz list --json", "twz --demo"):
               assert value in markup, value
           schema = json.loads(markup.split('<script type="application/ld+json">', 1)[1].split('</script>', 1)[0])
-          assert schema["url"] == canonical and schema["softwareVersion"] == "0.1.0"
+          assert schema["url"] == canonical and schema["softwareVersion"] == version
           assert (site / f"assets/{name.lower()}.svg").read_bytes() == Path(f"assets/{name.lower()}.svg").read_bytes()
           sitemap = ElementTree.parse(site / "sitemap.xml")
           assert sitemap.findtext(".//{*}loc") == canonical
