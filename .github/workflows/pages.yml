@@ -43,9 +43,9 @@ jobs:
           from xml.etree import ElementTree
           import json
           import struct
+          import sys
           sys.path.insert(0, "packaging")
           from release import asset_names, manifest_version
-          import sys
 
           site, name = Path(sys.argv[1]), sys.argv[2]
           index = site / "index.html"
