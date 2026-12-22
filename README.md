@@ -19,7 +19,9 @@ Choose the archive for your system in [TaskWiz releases](https://github.com/Batc
 
 The installers download a native archive. Extract the archive yourself to work offline. The Windows installer creates a Start menu shortcut. Use `-NoPath` to leave PATH alone. These builds are unsigned. The macOS archives are command-line distributions without Apple notarization.
 
-## Choose a view
+## Quick start
+
+### Choose a view
 
 ```sh
 twz
@@ -59,20 +61,28 @@ Services refresh every 10 seconds, volumes every 15 seconds and hardware sensors
 
 In the desktop app, click a heading to sort, then choose a row to see its executable path, parent PID, memory, CPU and I/O activity. The row selection follows the same process when the order changes. The desktop uses [DesignWiz](https://batchrouter.github.io/DesignWiz/) icons and [CoreWiz](https://github.com/BatchRouter/CoreWiz) controls.
 
-## What the numbers mean
+## Features
+
+### What the numbers mean
 
 - CPU is the percentage of total processing capacity across all logical CPUs. Individual values are sampled over time and may differ from other monitors.
 - Memory shows each process's resident footprint. Shared pages can be counted in more than one process.
 - Reads and writes show average bytes per second between samples. On Windows the counters can include device and network I/O. They do not measure physical disk throughput.
 - A missing path or zero activity may mean the operating system restricted access. New processes need a second sample to show rates.
 
-## End a process
+### End a process
 
 Save work and try the app’s normal Quit command first. Ending a process can lose unsaved work. Review the process name and PID before confirming. TaskWiz checks its creation time again to avoid acting on a different program that reused the PID.
 
 On Windows, TaskWiz checks the session and excludes critical and protected processes. On supported Linux kernels it sends SIGTERM to an eligible process belonging to the current user. The app can respond by cleaning up or declining to exit. macOS currently supports monitoring only. Neither interface requests administrator access. The snapshot command cannot end a process.
 
-## Build and test
+## Research and benchmarks
+
+Use `twz list --demo --json` to compare output on the same simulated processes. This fixture skips live [process sampling](src/engine.rs). Report the OS, process count and sampling interval when measuring the cost of live updates.
+
+## Build from source
+
+### Build and test
 
 Use Rust 1.95 or later with the platform dependencies listed in the [native build workflow](.github/workflows/native-release.yml).
 
@@ -85,4 +95,10 @@ cargo run --locked --no-default-features --bin twz -- tui
 
 The terminal-only build omits the desktop. To exercise process control against a disposable child on Windows or Linux, run `cargo test --locked --lib end_only_the_identified_test_child -- --ignored`. This test first checks that an incorrect creation time is rejected.
 
-[Wiz tools](https://batchrouter.github.io/) · [License](LICENSE)
+## The Wiz family
+
+[Explore the other Wiz tools](https://batchrouter.github.io/) or [read the guides](https://batchrouter.github.io/DocWiz/).
+
+## License
+
+TaskWiz uses the [Apache 2.0 license](LICENSE).
