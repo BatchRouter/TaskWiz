@@ -19,6 +19,12 @@ pub struct Task {
     pub read_per_sec: u64,
     pub write_per_sec: u64,
     pub can_end: bool,
+    #[cfg(feature = "desktop")]
+    #[serde(skip)]
+    pub totals: [u64; 3],
+    #[cfg(feature = "desktop")]
+    #[serde(skip)]
+    pub runtime: u64,
 }
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Snapshot {
@@ -26,6 +32,9 @@ pub struct Snapshot {
     pub memory_used: u64,
     pub memory_total: u64,
     pub tasks: Vec<Task>,
+    #[cfg(feature = "desktop")]
+    #[serde(skip)]
+    pub machine: crate::machine::Machine,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Sort {

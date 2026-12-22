@@ -2,6 +2,8 @@
 #[cfg(feature = "desktop")]
 mod desktop;
 mod engine;
+#[cfg(feature = "desktop")]
+mod machine;
 mod model;
 mod tui;
 
@@ -123,7 +125,15 @@ fn demo_snapshot(tick: u64) -> Snapshot {
                 memory: ((1250.0 / (1.0 + (i * 3 % 17) as f32 * 0.4) + activity * 12.0) * 1048576.0)
                     as u64,
                 path: format!("Applications/{name}"),
-                parent: None,
+                parent: (i > 3).then_some(2168),
+                #[cfg(feature = "desktop")]
+                totals: [
+                    tick * 1500 / (i as u64 + 1),
+                    tick * 10000000 / (i as u64 + 1),
+                    tick * 2500000 / (i as u64 + 1),
+                ],
+                #[cfg(feature = "desktop")]
+                runtime: 1000 + tick,
                 status: "Running".into(),
                 can_end: false,
                 read_per_sec: io,
@@ -136,36 +146,61 @@ fn demo_snapshot(tick: u64) -> Snapshot {
         memory_total: 16 << 30,
         memory_used: (2 << 30) + tasks.iter().map(|t| t.memory).sum::<u64>(),
         tasks,
+        #[cfg(feature = "desktop")]
+        machine: machine::Machine::demo(tick),
     }
 }
 
 // Keep only the newest measurement so pausing or resizing cannot grow a backlog.
-struct Feed(Arc<Mutex<Option<Snapshot>>>);
+struct Feed {
+    slot: Arc<Mutex<Option<(std::time::Instant, Snapshot)>>>,
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
+    interval: Arc<std::sync::atomic::AtomicU64>,
+}
 impl Feed {
     fn new() -> Self {
+        Self::start(demo(), false, || {})
+    }
+    fn start(simulated: bool, desktop: bool, wake: impl Fn() + Send + 'static) -> Self {
         let slot = Arc::new(Mutex::new(None));
+        let interval = Arc::new(std::sync::atomic::AtomicU64::new(1000));
+        let delay = interval.clone();
         let weak = Arc::downgrade(&slot);
         thread::spawn(move || {
             let mut tick = 60;
-            let mut engine = (!demo()).then(engine::Engine::new);
+            let mut engine = (!simulated).then(engine::Engine::new);
+            #[cfg(not(feature = "desktop"))]
+            let _ = desktop;
             if let Some(e) = &mut engine {
+                #[cfg(feature = "desktop")]
+                if desktop {
+                    e.network = sysinfo::Networks::new().ok();
+                }
                 e.sample();
                 thread::sleep(Duration::from_millis(330));
             }
             while let Some(out) = weak.upgrade() {
+                let start = std::time::Instant::now();
                 let snapshot = engine
                     .as_mut()
                     .map_or_else(|| demo_snapshot(tick), engine::Engine::sample);
-                *out.lock().unwrap_or_else(|e| e.into_inner()) = Some(snapshot);
+                *out.lock().unwrap_or_else(|e| e.into_inner()) =
+                    Some((std::time::Instant::now(), snapshot));
                 drop(out);
+                wake();
                 tick += 1;
-                thread::sleep(Duration::from_secs(1));
+                let period =
+                    Duration::from_millis(delay.load(std::sync::atomic::Ordering::Relaxed));
+                thread::sleep(period.saturating_sub(start.elapsed()));
             }
         });
-        Self(slot)
+        Self { slot, interval }
     }
     fn latest(&mut self) -> Option<Snapshot> {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).take()
+        self.take_sample().map(|(_, snapshot)| snapshot)
+    }
+    fn take_sample(&mut self) -> Option<(std::time::Instant, Snapshot)> {
+        self.slot.lock().unwrap_or_else(|e| e.into_inner()).take()
     }
 }
 
