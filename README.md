@@ -10,12 +10,12 @@ Open **`twz`** in a terminal to see what’s using your computer. Choose **`twz 
 
 Choose the archive for your system in [TaskWiz releases](https://github.com/BatchRouter/TaskWiz/releases) and compare its SHA-256 digest with the corresponding entry in `SHA256SUMS`. You can extract the archive to a new folder and run the tool directly. If you prefer a per-user installation, download the corresponding installer script from the same release and check its digest too.
 
-| Platform | Native archive | Installer for v0.2.0 |
+| Platform | Native archive | Installer for v0.2.1 |
 | --- | --- | --- |
-| Windows x64 | `taskwiz-0.2.0-x86_64-pc-windows-msvc.zip` | `./install.ps1 -Tag v0.2.0` in 64-bit PowerShell |
-| Linux x64 | `taskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz` | `sh install.sh v0.2.0` |
-| Intel Mac | `taskwiz-0.2.0-x86_64-apple-darwin.tar.gz` | `sh install.sh v0.2.0` |
-| Apple silicon Mac | `taskwiz-0.2.0-aarch64-apple-darwin.tar.gz` | `sh install.sh v0.2.0` |
+| Windows x64 | `taskwiz-0.2.1-x86_64-pc-windows-msvc.zip` | `./install.ps1 -Tag v0.2.1` in 64-bit PowerShell |
+| Linux x64 | `taskwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz` | `sh install.sh v0.2.1` |
+| Intel Mac | `taskwiz-0.2.1-x86_64-apple-darwin.tar.gz` | `sh install.sh v0.2.1` |
+| Apple silicon Mac | `taskwiz-0.2.1-aarch64-apple-darwin.tar.gz` | `sh install.sh v0.2.1` |
 
 The installers download a native archive. Extract the archive yourself to work offline. The Windows installer creates a Start menu shortcut. Use `-NoPath` to leave PATH alone. These builds are unsigned. The macOS archives are command-line distributions without Apple notarization.
 
