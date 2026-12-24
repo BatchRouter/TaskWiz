@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{
     self, Align, Color32, Frame, Id, Layout, Margin, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2,
 };
-use wiz_ui::{Button, Icon, Palette, Product, fonts};
+use wiz_ui::{Button, Header, Icon, Palette, Product, fonts};
 
 use crate::Feed;
 use crate::model::{Identity, Snapshot, Sort, Task, bytes, rows};
@@ -29,9 +29,9 @@ pub fn run() -> Result<(), String> {
     let demo = crate::demo();
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Glow,
-        viewport: egui::ViewportBuilder::default()
+        viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
             .with_app_id("com.batchrouter.TaskWiz")
-            .with_icon(icon.clone())
+            .with_icon(icon)
             .with_inner_size([1216.0, 780.0])
             .with_min_inner_size([620.0, 530.0]),
         ..Default::default()
@@ -41,25 +41,18 @@ pub fn run() -> Result<(), String> {
         options,
         Box::new(move |creation| {
             let ctx = &creation.egui_ctx;
-            // The pinned Wiz UI catalog predates TaskWiz.
             if demo {
-                wiz_ui::configure_product_local(ctx, Product::CoreWiz);
+                wiz_ui::configure_product_local(ctx, Product::TaskWiz);
             } else {
-                wiz_ui::configure_product(ctx, Product::CoreWiz);
+                wiz_ui::configure_product(ctx, Product::TaskWiz);
             }
-            let image = egui::ColorImage::from_rgba_unmultiplied(
-                [icon.width as usize, icon.height as usize],
-                &icon.rgba,
-            );
-            let mark = ctx.load_texture("TaskWiz", image, egui::TextureOptions::LINEAR);
-            Ok(Box::new(Desktop::new(demo, mark, ctx.clone())))
+            Ok(Box::new(Desktop::new(demo, ctx.clone())))
         }),
     )
     .map_err(|error| error.to_string())
 }
 
 struct Desktop {
-    mark: egui::TextureHandle,
     feed: Feed,
     page: Page,
     prefs: Preferences,
@@ -102,7 +95,7 @@ struct Sample {
 }
 
 impl Desktop {
-    fn new(demo: bool, mark: egui::TextureHandle, ctx: egui::Context) -> Self {
+    fn new(demo: bool, ctx: egui::Context) -> Self {
         let prefs = Preferences::load(demo);
 
         let mut desktop = Self {
@@ -121,7 +114,7 @@ impl Desktop {
             history_query: String::new(),
             row_order: Vec::new(),
             dirty: true,
-            mark,
+
             feed: Feed::start(demo, true, move || ctx.request_repaint()),
             snapshot: None,
             history: VecDeque::new(),
@@ -341,75 +334,47 @@ impl Desktop {
     }
 
     fn header(&mut self, root: &mut Ui, palette: Palette) {
-        egui::Panel::top("taskwiz-header")
-            .exact_size(wiz_ui::header::HEIGHT)
-            .show_separator_line(false)
-            .frame(
-                Frame::new()
-                    .fill(palette.bg)
-                    .inner_margin(Margin::symmetric(20, 0)),
-            )
-            .show_inside(root, |ui| {
-                let rect = ui.max_rect();
-                ui.painter().hline(
-                    rect.x_range().expand(20.0),
-                    rect.bottom() - 0.5,
-                    Stroke::new(1.0_f32, palette.line),
-                );
-                ui.allocate_ui_with_layout(
-                    vec2(ui.available_width(), wiz_ui::header::HEIGHT),
-                    Layout::left_to_right(Align::Center),
-                    |ui| {
-                        ui.add(
-                            egui::Image::new(&self.mark)
-                                .fit_to_exact_size(vec2(32.0, 32.0))
-                                .alt_text("TaskWiz"),
-                        );
-                        ui.add_space(4.0);
-                        ui.label(fonts::weight(ui.ctx(), "TaskWiz", fonts::BRAND).size(18.0));
-
-                        ui.add_space(10.);
-                        ui.separator();
-                        if ui
-                            .add_enabled(
-                                rect.width() >= 930.,
-                                Button::icon(Icon::Menu, "Toggle page names"),
-                            )
-                            .clicked()
-                        {
-                            self.prefs.sidebar = !self.prefs.sidebar;
-                        }
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            let (icon, label) = if self.paused {
-                                (Icon::Play, "Resume updates")
-                            } else {
-                                (Icon::Stop, "Pause updates")
-                            };
-                            if ui.add(Button::secondary(icon, label)).clicked() {
-                                self.paused = !self.paused;
-                                ui.ctx().request_repaint();
-                            }
-                            ui.add_space(4.0);
-                            let (state, color) = if self.paused {
-                                ("Paused", palette.muted)
-                            } else if self.demo {
-                                ("Demo data", palette.accent)
-                            } else if self.snapshot.is_none() {
-                                ("Sampling…", palette.muted)
-                            } else {
-                                ("Live", palette.accent)
-                            };
-                            let state = if self.paused {
-                                state.to_string()
-                            } else {
-                                format!("{state}   ·   {} s", self.prefs.interval as f32 / 1000.)
-                            };
-                            ui.label(egui::RichText::new(state).size(12.0).color(color));
-                            let (dot, _) = ui.allocate_exact_size(vec2(6.0, 6.0), Sense::hover());
-                            ui.painter().circle_filled(dot.center(), 3.0, color);
-                        });
-                    },
-                );
+        let wide = root.available_width() >= 930.;
+        Header::new(Product::TaskWiz)
+            .window()
+            .show_inside(root, |bar| {
+                bar.leading(|ui| {
+                    if ui
+                        .add_enabled(wide, Button::icon(Icon::Menu, "Toggle page names"))
+                        .clicked()
+                    {
+                        self.prefs.sidebar = !self.prefs.sidebar;
+                    }
+                });
+                bar.trailing(|ui| {
+                    let (icon, label) = if self.paused {
+                        (Icon::Play, "Resume updates")
+                    } else {
+                        (Icon::Stop, "Pause updates")
+                    };
+                    if ui.add(Button::secondary(icon, label)).clicked() {
+                        self.paused = !self.paused;
+                        ui.ctx().request_repaint();
+                    }
+                    ui.add_space(4.0);
+                    let (state, color) = if self.paused {
+                        ("Paused", palette.muted)
+                    } else if self.demo {
+                        ("Demo data", palette.accent)
+                    } else if self.snapshot.is_none() {
+                        ("Sampling…", palette.muted)
+                    } else {
+                        ("Live", palette.accent)
+                    };
+                    let state = if self.paused {
+                        state.to_string()
+                    } else {
+                        format!("{state}   ·   {} s", self.prefs.interval as f32 / 1000.)
+                    };
+                    ui.label(egui::RichText::new(state).size(12.0).color(color));
+                    let (dot, _) = ui.allocate_exact_size(vec2(6.0, 6.0), Sense::hover());
+                    ui.painter().circle_filled(dot.center(), 3.0, color);
+                });
             });
     }
 
@@ -1332,13 +1297,8 @@ mod tests {
     fn overview_and_process_controls_fit_at_compact_and_wide_widths() {
         let ctx = egui::Context::default();
         ctx.enable_accesskit();
-        wiz_ui::configure_product_local(&ctx, Product::CoreWiz);
-        let texture = ctx.load_texture(
-            "test-taskwiz",
-            egui::ColorImage::filled([1, 1], Color32::WHITE),
-            egui::TextureOptions::NEAREST,
-        );
-        let mut desktop = Desktop::new(true, texture, ctx.clone());
+        wiz_ui::configure_product_local(&ctx, Product::TaskWiz);
+        let mut desktop = Desktop::new(true, ctx.clone());
         desktop.paused = true;
         for (width, height) in [
             (620.0, 530.0),
@@ -1391,13 +1351,8 @@ mod tests {
     fn page_content_and_controls_are_reachable_in_both_layouts() {
         let ctx = egui::Context::default();
         ctx.enable_accesskit();
-        wiz_ui::configure_product_local(&ctx, Product::CoreWiz);
-        let texture = ctx.load_texture(
-            "mark",
-            egui::ColorImage::filled([1, 1], Color32::WHITE),
-            egui::TextureOptions::NEAREST,
-        );
-        let mut desktop = Desktop::new(true, texture, ctx.clone());
+        wiz_ui::configure_product_local(&ctx, Product::TaskWiz);
+        let mut desktop = Desktop::new(true, ctx.clone());
         desktop.paused = true;
         for width in [620., 1216.] {
             for (page, expected) in [
