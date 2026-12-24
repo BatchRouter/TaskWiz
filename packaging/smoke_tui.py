@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import pty
 import select
+import signal
 import subprocess
 import tempfile
 import termios
@@ -25,7 +26,8 @@ def wait_for_terminal_output(master, expected):
     raise ValueError(f"Expected terminal output {expected!r}; received {bytes(output[-512:])!r}")
 
 
-def smoke_tui(binary):
+def smoke_tui(binary, stop_signal=None):
+    """End the monitor with q, or with a signal, and expect a restored terminal."""
     master, slave = pty.openpty()
     try:
         termios.tcsetwinsize(slave, (30, 120))
@@ -36,10 +38,13 @@ def smoke_tui(binary):
         ) as app:
             try:
                 wait_for_terminal_output(master, (b"\x1b[?1049h", b"TaskWiz"))
-                os.write(master, b"q")
+                if stop_signal is None:
+                    os.write(master, b"q")
+                else:
+                    app.send_signal(stop_signal)
                 wait_for_terminal_output(master, (b"\x1b[?1049l",))
                 if app.wait(timeout=10) != 0:
-                    raise ValueError(f"{binary.name} did not exit cleanly after pressing q")
+                    raise ValueError(f"{binary.name} did not exit cleanly")
                 if termios.tcgetattr(slave) != original:
                     raise ValueError(f"{binary.name} did not restore terminal settings")
             finally:
@@ -61,4 +66,5 @@ if __name__ == "__main__":
             binary = Path(temp) / command
             binary.write_bytes(contents[command])
             binary.chmod(0o755)
-            smoke_tui(binary)
+            for stop_signal in (None, signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+                smoke_tui(binary, stop_signal)
