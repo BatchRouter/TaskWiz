@@ -44,7 +44,7 @@
     "macOS",
     "Linux"
   ],
-  "softwareVersion": "0.2.1",
+  "softwareVersion": "0.3.0",
   "publisher": {
     "@type": "Organization",
     "name": "BatchRouter",
@@ -83,9 +83,9 @@
         <h1 id="page-title">See what’s running.</h1>
         <p>Monitor CPU and memory, filter the process list, and inspect individual tasks from your desktop or terminal.</p>
         <div class="ewz-panel">
-          <a class="button button-primary ewz-download" href="#archives">Download TaskWiz v0.2.1</a>
-          <p class="ewz-platforms">Windows x64 · macOS Intel and Apple Silicon · Linux x64</p>
-          <p>Extract the archive to run TaskWiz directly, or use the installer for your platform.</p>
+          <a class="button button-primary ewz-download" href="#downloads">Download TaskWiz v0.3.0</a>
+          <p class="ewz-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
+          <p>Use the installer for your system, or a portable file that runs without installing.</p>
         </div>
         <div class="actions">
           <a href="#install">More ways to install</a>
@@ -135,29 +135,45 @@
       </div>
     </section>
     <section class="section" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install TaskWiz v0.2.1</h2>
+      <h2 id="install-title">Install TaskWiz v0.3.0</h2>
       <div class="install-grid">
         <article class="install-card">
-          <h3>Windows x64</h3>
+          <h3>Windows</h3>
           <p>Run in 64-bit PowerShell.</p>
-          <pre tabindex="0"><code>Invoke-WebRequest https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/install.ps1 -OutFile install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.2.1</code></pre>
+          <pre tabindex="0"><code>Invoke-WebRequest https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/install.ps1 -OutFile install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 v0.3.0</code></pre>
         </article>
         <article class="install-card">
           <h3>macOS and Linux</h3>
           <p>Run in a POSIX shell with curl. Linux packages use glibc.</p>
-          <pre tabindex="0"><code>curl -fsSLo install.sh https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/install.sh
-sh ./install.sh v0.2.1</code></pre>
+          <pre tabindex="0"><code>curl -fsSLo install.sh https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/install.sh
+sh ./install.sh v0.3.0</code></pre>
         </article>
       </div>
       <p>Both scripts verify the archive using the release SHA-256 manifest. On macOS and Linux, add <code>${XDG_BIN_HOME:-$HOME/.local/bin}</code> to your <code>PATH</code>.</p>
-      <h3 class="notes" id="archives">Portable archives</h3>
+      <h3 class="notes" id="downloads">Installers</h3>
       <ul class="downloads" role="list">
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/taskwiz-0.2.1-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/taskwiz-0.2.1-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/taskwiz-0.2.1-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/taskwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
-        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.2.1/SHA256SUMS">Archive SHA-256 checksums</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/TaskWiz-Setup.ewz">TaskWiz-Setup.ewz for every system, with ExeWiz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-windows-x64-setup.exe">Windows x64 setup</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-windows-arm64-setup.exe">Windows ARM64 setup</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-macos-universal.dmg">macOS disk image</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-macos-universal.pkg">macOS package</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-x64.deb">Linux x64 DEB</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-x64.rpm">Linux x64 RPM</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-arm64.deb">Linux ARM64 DEB</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-arm64.rpm">Linux ARM64 RPM</a></li>
+      </ul>
+      <h3 class="notes">Portable files</h3>
+      <ul class="downloads" role="list">
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-x86_64-pc-windows-msvc.zip">Windows x64 ZIP</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-aarch64-pc-windows-msvc.zip">Windows ARM64 ZIP</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-x86_64-apple-darwin.tar.gz">macOS Intel tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-aarch64-apple-darwin.tar.gz">macOS Apple Silicon tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz">Linux x64 tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz">Linux ARM64 tar.gz</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-x64.AppImage">Linux x64 AppImage</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-arm64.AppImage">Linux ARM64 AppImage</a></li>
+        <li><a href="https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/SHA256SUMS">SHA256SUMS</a></li>
       </ul>
     </section>
   </div>

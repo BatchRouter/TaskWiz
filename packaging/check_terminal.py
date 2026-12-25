@@ -1,17 +1,20 @@
-"""Run the packaged default command in a POSIX terminal with demo data."""
+"""Runs the packaged commands in a terminal with demo data, and opens their windows on Linux. BuildWiz runs it."""
 
-import argparse
 import os
 from pathlib import Path
-import pty
 import select
 import signal
 import subprocess
+import sys
+import tarfile
 import tempfile
-import termios
 import time
 
-from release import COMMANDS, TARGETS, checked_contents
+if sys.platform == "win32":
+    sys.exit()  # Windows has no such terminal.
+
+import pty
+import termios
 
 
 def wait_for_terminal_output(master, expected):
@@ -55,16 +58,22 @@ def smoke_tui(binary, stop_signal=None):
         os.close(master)
 
 
+def open_window(binary):
+    subprocess.run(["xvfb-run", "-a", "bash", "-euo", "pipefail", "-c", """
+        unset WAYLAND_DISPLAY
+        "$1" --demo desktop &
+        child=$!
+        trap "kill $child 2>/dev/null || true" EXIT
+        timeout 20s xdotool search --sync --onlyvisible --name "^TaskWiz$"
+        """, "_", str(binary)], env=os.environ | {"LIBGL_ALWAYS_SOFTWARE": "1", "WINIT_UNIX_BACKEND": "x11"}, check=True)
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", required=True, choices=[target for target in TARGETS if "-windows-" not in target])
-    parser.add_argument("archive", type=Path)
-    args = parser.parse_args()
-    contents = checked_contents(args.archive, args.target)
-    with tempfile.TemporaryDirectory(prefix="taskwiz-tui-") as temp:
-        for command in COMMANDS:
+    with tempfile.TemporaryDirectory(prefix="taskwiz-terminal-") as temp, tarfile.open(sys.argv[1]) as archive:
+        for command in ("twz", "taskwiz"):
+            archive.extract(command, temp, filter="data")
             binary = Path(temp) / command
-            binary.write_bytes(contents[command])
-            binary.chmod(0o755)
             for stop_signal in (None, signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
                 smoke_tui(binary, stop_signal)
+            if sys.platform == "linux":
+                open_window(binary)

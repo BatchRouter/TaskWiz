@@ -42,10 +42,10 @@ jobs:
           from urllib.parse import urlsplit
           from xml.etree import ElementTree
           import json
+          import re
           import struct
           import sys
-          sys.path.insert(0, "packaging")
-          from release import asset_names, manifest_version
+          import tomllib
 
           site, name = Path(sys.argv[1]), sys.argv[2]
           index = site / "index.html"
@@ -76,9 +76,12 @@ jobs:
           canonical = f"https://batchrouter.github.io/{name}/"
           assert page.canonical == canonical
           markup = index.read_text(encoding="utf-8")
-          version = manifest_version()
-          for asset in asset_names(version):
-              url = f"https://github.com/BatchRouter/{name}/releases/download/v{version}/{asset}"
+          version = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+          # BuildWiz checks that the release notes link every file.
+          files = f"https://github.com/BatchRouter/{name}/releases/download/v{version}/"
+          urls = re.findall(re.escape(files) + r"[^)\s]+", Path(f"docs/releases/{version}.md").read_text(encoding="utf-8"))
+          assert urls, files
+          for url in urls:
               assert url in markup, url
           for value in (f"Download TaskWiz v{version}", "/DocWiz/taskwiz/",
                         "twz desktop", "twz list --json", "twz --demo"):
