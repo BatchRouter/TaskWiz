@@ -17,6 +17,8 @@ use ratatui::widgets::{
 use ratatui::{Frame, Terminal};
 use std::collections::VecDeque;
 use std::io::{self, stdout};
+#[cfg(unix)]
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 const BG: Color = Color::Rgb(15, 23, 38);
@@ -30,6 +32,25 @@ const VIOLET: Color = Color::Rgb(198, 180, 255);
 const AMBER: Color = Color::Rgb(255, 207, 123);
 const RED: Color = Color::Rgb(255, 153, 163);
 const HISTORY: usize = 60;
+
+/// Set by a signal that asks TaskWiz to end, so that it can restore the terminal first.
+#[cfg(unix)]
+static STOP: AtomicBool = AtomicBool::new(false);
+
+#[cfg(unix)]
+extern "C" fn request_stop(_: libc::c_int) {
+    STOP.store(true, Ordering::Relaxed);
+    // Input from a closed terminal can keep the event loop busy. SIGALRM then ends TaskWiz.
+    unsafe { libc::alarm(1) };
+}
+
+#[cfg(unix)]
+fn catch_stop_signals() {
+    let handler = request_stop as extern "C" fn(libc::c_int) as *const () as libc::sighandler_t;
+    for signal in [libc::SIGTERM, libc::SIGHUP, libc::SIGINT] {
+        unsafe { libc::signal(signal, handler) };
+    }
+}
 
 struct TerminalSession;
 
@@ -56,6 +77,8 @@ impl Drop for TerminalSession {
 }
 
 pub fn run() -> Result<(), String> {
+    #[cfg(unix)]
+    catch_stop_signals();
     let _session = TerminalSession::enter().map_err(|error| error.to_string())?;
     let mut terminal =
         Terminal::new(CrosstermBackend::new(stdout())).map_err(|error| error.to_string())?;
@@ -68,6 +91,10 @@ fn event_loop(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Resu
     let mut pending = None;
     let mut redraw = true;
     loop {
+        #[cfg(unix)]
+        if STOP.load(Ordering::Relaxed) {
+            return Ok(());
+        }
         if let Some(snapshot) = feed.latest() {
             pending = Some(snapshot);
         }
@@ -139,7 +166,7 @@ enum Action {
 enum Mode {
     List,
     Search(String),
-    Details(u16),
+    Details(Identity, u16),
     Help(u16),
     Confirm(EndTarget),
 }
@@ -230,12 +257,16 @@ impl App {
             .unwrap_or_default()
     }
 
-    fn selected_task(&self) -> Option<&Task> {
+    fn task(&self, id: Identity) -> Option<&Task> {
         self.snapshot
             .as_ref()?
             .tasks
             .iter()
-            .find(|task| Some(task.id) == self.selected)
+            .find(|task| task.id == id)
+    }
+
+    fn selected_task(&self) -> Option<&Task> {
+        self.task(self.selected?)
     }
 
     fn reselect(&mut self) {
@@ -381,7 +412,7 @@ impl App {
                 }
                 _ => {}
             },
-            Mode::Help(scroll) | Mode::Details(scroll) => match code {
+            Mode::Help(scroll) | Mode::Details(_, scroll) => match code {
                 KeyCode::Up => *scroll = scroll.saturating_sub(1),
                 KeyCode::Down => *scroll = scroll.saturating_add(1).min(60),
                 KeyCode::Home => *scroll = 0,
@@ -420,7 +451,11 @@ impl App {
                     self.set_sort(Sort::ALL[(c as usize) - ('1' as usize)])
                 }
                 KeyCode::Char('p') => self.paused = !self.paused,
-                KeyCode::Enter | KeyCode::Char('d') => self.mode = Mode::Details(0),
+                KeyCode::Enter | KeyCode::Char('d') => {
+                    if let Some(id) = self.selected {
+                        self.mode = Mode::Details(id, 0);
+                    }
+                }
                 KeyCode::Char('?') => self.mode = Mode::Help(0),
                 KeyCode::Delete => self.begin_confirmation(),
                 _ => {}
@@ -502,7 +537,13 @@ fn render(frame: &mut Frame<'_>, app: &mut App) {
     };
     render_table(frame, table_area, app);
     if show_sidebar {
-        render_details(frame, details_area, app.selected_task(), 0);
+        render_details(
+            frame,
+            details_area,
+            app.selected_task(),
+            "Select a process",
+            0,
+        );
     }
     render_footer(frame, footer, app);
     render_mode(frame, area, app);
@@ -759,10 +800,16 @@ fn render_table(frame: &mut Frame<'_>, area: Rect, app: &mut App) {
     frame.render_stateful_widget(table, area, &mut app.table);
 }
 
-fn render_details(frame: &mut Frame<'_>, area: Rect, task: Option<&Task>, scroll: u16) {
+fn render_details(
+    frame: &mut Frame<'_>,
+    area: Rect,
+    task: Option<&Task>,
+    missing: &str,
+    scroll: u16,
+) {
     let Some(task) = task else {
         frame.render_widget(
-            Paragraph::new("Select a process").block(panel(caption(" Details "))),
+            Paragraph::new(missing).block(panel(caption(" Details "))),
             area,
         );
         return;
@@ -858,10 +905,16 @@ fn popup(area: Rect, max_width: u16, max_height: u16) -> Rect {
 
 fn render_mode(frame: &mut Frame<'_>, area: Rect, app: &App) {
     match &app.mode {
-        Mode::Details(scroll) => {
+        Mode::Details(id, scroll) => {
             let modal = popup(area, 68, 16);
             frame.render_widget(Clear, modal);
-            render_details(frame, modal, app.selected_task(), *scroll);
+            render_details(
+                frame,
+                modal,
+                app.task(*id),
+                "This process has exited.",
+                *scroll,
+            );
         }
         Mode::Help(scroll) => {
             let modal = popup(area, 56, 14);
@@ -1038,6 +1091,20 @@ mod tests {
         press(&mut app, KeyCode::Delete);
         app.update(snapshot(vec![task(1, 6, "reused", 4.0)]));
         assert_eq!(press(&mut app, KeyCode::Char('y')), Action::Continue);
+    }
+
+    #[test]
+    fn details_stay_on_the_process_that_was_opened() {
+        let mut app = App::new(false);
+        app.update(snapshot(vec![
+            task(1, 5, "editor", 2.0),
+            task(2, 3, "shell", 1.0),
+        ]));
+        press(&mut app, KeyCode::Enter);
+        assert!(draw(&mut app, 80, 24).contains("editor"));
+        app.update(snapshot(vec![task(2, 3, "shell", 1.0)]));
+        let screen = draw(&mut app, 80, 24);
+        assert!(screen.contains("This process has exited."));
     }
 
     #[test]

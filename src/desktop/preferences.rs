@@ -229,7 +229,7 @@ impl Desktop {
             wiz_ui::switch(ui, &mut self.prefs.running, "Show running services only");
             ui.horizontal(|ui| {
                 ui.label("Warn when a volume reaches");
-                ui.add(egui::Slider::new(&mut self.prefs.warn, 50..=99).suffix("%"));
+                ui.add(wiz_ui::Slider::new(&mut self.prefs.warn, 50..=99).unit("%"));
             });
             heading(ui, "Open TaskWiz on", 15.);
             ui.horizontal_wrapped(|ui| {

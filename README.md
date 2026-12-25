@@ -1,25 +1,37 @@
-<p align="center"><img src="assets/taskwiz.svg" width="96" height="96" alt=""></p>
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
 <h1 align="center">TaskWiz</h1>
-<p align="center">A Rust process monitor for the terminal and desktop.</p>
-
-Open **`twz`** in a terminal to see what’s using your computer. Choose **`twz desktop`** for the same live measurements in a window. Search by name or PID, compare processes, and pause the display to inspect one row.
-
-![TaskWiz desktop with simulated processes and activity charts](docs/assets/taskwiz-desktop.png)
+<p align="center">See which programs use your processor, memory and disk, from the desktop or the terminal.</p>
 
 ## Install
 
+**[Download the universal installer for TaskWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
+
+Windows x64 · macOS Intel and Apple Silicon · Linux x64.
+
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick TaskWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+
+---
+
 Choose the archive for your system in [TaskWiz releases](https://github.com/BatchRouter/TaskWiz/releases) and compare its SHA-256 digest with the corresponding entry in `SHA256SUMS`. You can extract the archive to a new folder and run the tool directly. If you prefer a per-user installation, download the corresponding installer script from the same release and check its digest too.
 
-| Platform | Native archive | Installer for v0.2.0 |
+| Platform | Native archive | Installer for v0.2.1 |
 | --- | --- | --- |
-| Windows x64 | `taskwiz-0.2.0-x86_64-pc-windows-msvc.zip` | `./install.ps1 -Tag v0.2.0` in 64-bit PowerShell |
-| Linux x64 | `taskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz` | `sh install.sh v0.2.0` |
-| Intel Mac | `taskwiz-0.2.0-x86_64-apple-darwin.tar.gz` | `sh install.sh v0.2.0` |
-| Apple silicon Mac | `taskwiz-0.2.0-aarch64-apple-darwin.tar.gz` | `sh install.sh v0.2.0` |
+| Windows x64 | `taskwiz-0.2.1-x86_64-pc-windows-msvc.zip` | `./install.ps1 -Tag v0.2.1` in 64-bit PowerShell |
+| Linux x64 | `taskwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz` | `sh install.sh v0.2.1` |
+| Intel Mac | `taskwiz-0.2.1-x86_64-apple-darwin.tar.gz` | `sh install.sh v0.2.1` |
+| Apple silicon Mac | `taskwiz-0.2.1-aarch64-apple-darwin.tar.gz` | `sh install.sh v0.2.1` |
 
 The installers download a native archive. Extract the archive yourself to work offline. The Windows installer creates a Start menu shortcut. Use `-NoPath` to leave PATH alone. These builds are unsigned. The macOS archives are command-line distributions without Apple notarization.
 
-## Choose a view
+[Website](https://batchrouter.github.io/TaskWiz/) · [Downloads](https://github.com/BatchRouter/TaskWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/taskwiz/)
+
+![TaskWiz desktop with simulated processes and activity charts](docs/assets/taskwiz-desktop.png)
+
+## Quick start
+
+### Choose a view
+
+Run `twz` in a terminal to see what is using your computer. `twz desktop` shows the same live measurements in a window. Search by name or PID, compare processes, and pause the display to look at one row.
 
 ```sh
 twz
@@ -59,20 +71,28 @@ Services refresh every 10 seconds, volumes every 15 seconds and hardware sensors
 
 In the desktop app, click a heading to sort, then choose a row to see its executable path, parent PID, memory, CPU and I/O activity. The row selection follows the same process when the order changes. The desktop uses [DesignWiz](https://batchrouter.github.io/DesignWiz/) icons and [CoreWiz](https://github.com/BatchRouter/CoreWiz) controls.
 
-## What the numbers mean
+## Features
+
+### What the numbers mean
 
 - CPU is the percentage of total processing capacity across all logical CPUs. Individual values are sampled over time and may differ from other monitors.
 - Memory shows each process's resident footprint. Shared pages can be counted in more than one process.
 - Reads and writes show average bytes per second between samples. On Windows the counters can include device and network I/O. They do not measure physical disk throughput.
 - A missing path or zero activity may mean the operating system restricted access. New processes need a second sample to show rates.
 
-## End a process
+### End a process
 
 Save work and try the app’s normal Quit command first. Ending a process can lose unsaved work. Review the process name and PID before confirming. TaskWiz checks its creation time again to avoid acting on a different program that reused the PID.
 
 On Windows, TaskWiz checks the session and excludes critical and protected processes. On supported Linux kernels it sends SIGTERM to an eligible process belonging to the current user. The app can respond by cleaning up or declining to exit. macOS currently supports monitoring only. Neither interface requests administrator access. The snapshot command cannot end a process.
 
-## Build and test
+## Research and benchmarks
+
+Use `twz list --demo --json` to compare output on the same simulated processes. This fixture skips live [process sampling](src/engine.rs). Report the OS, process count and sampling interval when measuring the cost of live updates.
+
+## Build from source
+
+### Build and test
 
 Use Rust 1.95 or later with the platform dependencies listed in the [native build workflow](.github/workflows/native-release.yml).
 
@@ -85,4 +105,12 @@ cargo run --locked --no-default-features --bin twz -- tui
 
 The terminal-only build omits the desktop. To exercise process control against a disposable child on Windows or Linux, run `cargo test --locked --lib end_only_the_identified_test_child -- --ignored`. This test first checks that an incorrect creation time is rejected.
 
-[Wiz tools](https://batchrouter.github.io/) · [License](LICENSE)
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
+## The Wiz family
+
+TaskWiz shows what your programs are doing. [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) shows what fills a disk, and [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures how long a command takes. Browse [StartWiz](https://batchrouter.github.io/StartWiz/), read the [suite documentation](https://batchrouter.github.io/DocWiz/), or explore the [CoreWiz developer workspace](https://github.com/BatchRouter/CoreWiz). The Wiz family is published by [BatchRouter](https://batchrouter.com).
+
+## License
+
+TaskWiz uses the [Apache 2.0 license](LICENSE).
