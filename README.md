@@ -6,22 +6,31 @@
 
 **[Download the universal installer for TaskWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
 
-Windows x64 · macOS Intel and Apple Silicon · Linux x64.
+Windows, macOS and Linux, on x64 and ARM64.
 
 Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick TaskWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
 
 ---
 
-Choose the archive for your system in [TaskWiz releases](https://github.com/BatchRouter/TaskWiz/releases) and compare its SHA-256 digest with the corresponding entry in `SHA256SUMS`. You can extract the archive to a new folder and run the tool directly. If you prefer a per-user installation, download the corresponding installer script from the same release and check its digest too.
-
-| Platform | Native archive | Installer for v0.2.1 |
+| System | Installer | Without installing |
 | --- | --- | --- |
-| Windows x64 | `taskwiz-0.2.1-x86_64-pc-windows-msvc.zip` | `./install.ps1 -Tag v0.2.1` in 64-bit PowerShell |
-| Linux x64 | `taskwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz` | `sh install.sh v0.2.1` |
-| Intel Mac | `taskwiz-0.2.1-x86_64-apple-darwin.tar.gz` | `sh install.sh v0.2.1` |
-| Apple silicon Mac | `taskwiz-0.2.1-aarch64-apple-darwin.tar.gz` | `sh install.sh v0.2.1` |
+| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [TaskWiz-Setup.ewz](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/TaskWiz-Setup.ewz) |  |
+| Windows x64 | [Setup](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [Setup](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-aarch64-pc-windows-msvc.zip) |
+| macOS 11 or later | [Disk image](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-macos-universal.pkg) | [Apple silicon](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-x86_64-apple-darwin.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/taskwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz) |
 
-The installers download a native archive. Extract the archive yourself to work offline. The Windows installer creates a Start menu shortcut. Use `-NoPath` to leave PATH alone. These builds are unsigned. The macOS archives are command-line distributions without Apple notarization.
+The Windows setup, DEB and RPM put TaskWiz in the app menu and `twz` on your `PATH`. On macOS the disk image and the package have the app. The package also puts the commands on your `PATH`, and the archives have the commands only. [SHA256SUMS](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/SHA256SUMS) lists the checksum of every file. The programs are not signed by Microsoft or Apple, so your system can warn when you open one. On Linux you need glibc 2.35 or later and OpenGL.
+
+You can also install the commands for your account with a script from the release. It downloads the archive and checks it against `SHA256SUMS`:
+
+| System | Script | Command |
+| --- | --- | --- |
+| Windows, in 64-bit PowerShell | [install.ps1](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/install.ps1) | `./install.ps1 -Tag v0.3.0` |
+| macOS and Linux | [install.sh](https://github.com/BatchRouter/TaskWiz/releases/download/v0.3.0/install.sh) | `sh install.sh v0.3.0` |
+
+The Windows script creates a Start menu shortcut. Use `-NoPath` to leave PATH alone.
 
 [Website](https://batchrouter.github.io/TaskWiz/) · [Downloads](https://github.com/BatchRouter/TaskWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/taskwiz/)
 
@@ -94,7 +103,7 @@ Use `twz list --demo --json` to compare output on the same simulated processes. 
 
 ### Build and test
 
-Use Rust 1.95 or later with the platform dependencies listed in the [native build workflow](.github/workflows/native-release.yml).
+Use Rust 1.95 or later. On Linux you also need the packages that [BuildWiz](https://github.com/BatchRouter/BuildWiz/blob/main/scripts/app.py) lists as `LINUX_BUILD`.
 
 ```sh
 cargo build --locked --release --bins

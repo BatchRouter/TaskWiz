@@ -1,6 +1,6 @@
 [package]
 name = "taskwiz"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Inspect processes and resource use from the desktop or a terminal"
@@ -8,6 +8,11 @@ default-run = "twz"
 license = "Apache-2.0"
 repository = "https://github.com/BatchRouter/TaskWiz"
 categories = ["command-line-utilities", "visualization"]
+
+[[bin]]
+name = "taskwiz-desktop"
+path = "src/bin/taskwiz-desktop.rs"
+required-features = ["desktop"]
 
 [workspace]
 

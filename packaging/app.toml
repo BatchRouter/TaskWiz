@@ -1,0 +1,31 @@
+# What BuildWiz needs to know about TaskWiz. All settings:
+# https://github.com/BatchRouter/BuildWiz#settings
+name = "TaskWiz"
+id = "com.batchrouter.TaskWiz"
+publisher = "BatchRouter <hello@batchrouter.com>"
+publisher-url = "https://batchrouter.com"
+git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
+commands = ["twz"]
+window = "taskwiz-desktop"
+# StartWiz, Scoop and the install scripts know the archives by these names.
+archives = "taskwiz-{version}-{target}"
+summary = "See what uses your processor, memory and disk"
+description = """
+TaskWiz shows which programs use the processor, memory and disk, and can
+end one of your own, in a window or a terminal."""
+
+[linux]
+categories = "System;Monitor;"
+section = "utils"
+
+[windows]
+# Never change it: an update finds the installed copy by this id.
+id = "540F6471-C7BE-43E7-984A-8CEA733073D7"
+
+[test]
+desktop-command = "twz desktop"
+install = [
+    "cargo test --locked --release --target {target}",
+    "python3 packaging/check_terminal.py {archive}",
+]
+install-restores = ["linux", "macos", "windows"]
