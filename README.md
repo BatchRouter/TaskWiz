@@ -105,6 +105,8 @@ cargo run --locked --no-default-features --bin twz -- tui
 
 The terminal-only build omits the desktop. To exercise process control against a disposable child on Windows or Linux, run `cargo test --locked --lib end_only_the_identified_test_child -- --ignored`. This test first checks that an incorrect creation time is rejected.
 
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
 ## The Wiz family
 
 TaskWiz shows what your programs are doing. [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) shows what fills a disk, and [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures how long a command takes. Browse [StartWiz](https://batchrouter.github.io/StartWiz/), read the [suite documentation](https://batchrouter.github.io/DocWiz/), or explore the [CoreWiz developer workspace](https://github.com/BatchRouter/CoreWiz). The Wiz family is published by [BatchRouter](https://batchrouter.com).
