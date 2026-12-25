@@ -1,12 +1,16 @@
-<p align="center"><img src="assets/taskwiz.svg" width="96" height="96" alt=""></p>
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
 <h1 align="center">TaskWiz</h1>
-<p align="center">A Rust process monitor for the terminal and desktop.</p>
-
-Open **`twz`** in a terminal to see what’s using your computer. Choose **`twz desktop`** for the same live measurements in a window. Search by name or PID, compare processes, and pause the display to inspect one row.
-
-![TaskWiz desktop with simulated processes and activity charts](docs/assets/taskwiz-desktop.png)
+<p align="center">See which programs use your processor, memory and disk, from the desktop or the terminal.</p>
 
 ## Install
+
+**[Download the universal installer for TaskWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
+
+Windows x64 · macOS Intel and Apple Silicon · Linux x64.
+
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick TaskWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+
+---
 
 Choose the archive for your system in [TaskWiz releases](https://github.com/BatchRouter/TaskWiz/releases) and compare its SHA-256 digest with the corresponding entry in `SHA256SUMS`. You can extract the archive to a new folder and run the tool directly. If you prefer a per-user installation, download the corresponding installer script from the same release and check its digest too.
 
@@ -19,9 +23,15 @@ Choose the archive for your system in [TaskWiz releases](https://github.com/Batc
 
 The installers download a native archive. Extract the archive yourself to work offline. The Windows installer creates a Start menu shortcut. Use `-NoPath` to leave PATH alone. These builds are unsigned. The macOS archives are command-line distributions without Apple notarization.
 
+[Website](https://batchrouter.github.io/TaskWiz/) · [Downloads](https://github.com/BatchRouter/TaskWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/taskwiz/)
+
+![TaskWiz desktop with simulated processes and activity charts](docs/assets/taskwiz-desktop.png)
+
 ## Quick start
 
 ### Choose a view
+
+Run `twz` in a terminal to see what is using your computer. `twz desktop` shows the same live measurements in a window. Search by name or PID, compare processes, and pause the display to look at one row.
 
 ```sh
 twz
@@ -97,7 +107,7 @@ The terminal-only build omits the desktop. To exercise process control against a
 
 ## The Wiz family
 
-[Explore the other Wiz tools](https://batchrouter.github.io/) or [read the guides](https://batchrouter.github.io/DocWiz/).
+TaskWiz shows what your programs are doing. [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) shows what fills a disk, and [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures how long a command takes. Browse [StartWiz](https://batchrouter.github.io/StartWiz/), read the [suite documentation](https://batchrouter.github.io/DocWiz/), or explore the [CoreWiz developer workspace](https://github.com/BatchRouter/CoreWiz). The Wiz family is published by [BatchRouter](https://batchrouter.com).
 
 ## License
 

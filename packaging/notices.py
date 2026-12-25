@@ -181,7 +181,7 @@ def package_notices(package, sources):
 
 def pinned_git_source(package):
     source = package["source"] or ""
-    if package["name"] in {"wiz-ui", "wiz-mounts"} and (match := COREWIZ_GIT.fullmatch(source)):
+    if package["name"] in {"wiz-ui", "wiz-mounts", "winit"} and (match := COREWIZ_GIT.fullmatch(source)):
         return "CoreWiz", match[1]
     if package["name"] == "wiz-icons" and (match := DESIGNWIZ_GIT.fullmatch(source)):
         return "DesignWiz", match[1]
