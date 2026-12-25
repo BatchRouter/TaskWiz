@@ -204,6 +204,24 @@ impl Feed {
     }
 }
 
+/// JSON leaves DEL and the C1 controls as they are, and a terminal can act on them. The escaped
+/// form decodes to the same text.
+fn json_text(value: &impl serde::Serialize) -> serde_json::Result<String> {
+    let text = serde_json::to_string(value)?;
+    if !text.contains(char::is_control) {
+        return Ok(text);
+    }
+    let mut escaped = String::with_capacity(text.len() + 16);
+    for ch in text.chars() {
+        if ch.is_control() {
+            escaped.push_str(&format!("\\u{:04x}", ch as u32));
+        } else {
+            escaped.push(ch);
+        }
+    }
+    Ok(escaped)
+}
+
 fn print_list(json: bool, query: &str, sort: Sort, limit: Option<usize>) -> io::Result<()> {
     let mut snapshot = if demo() {
         demo_snapshot(60)
@@ -220,8 +238,7 @@ fn print_list(json: bool, query: &str, sort: Sort, limit: Option<usize>) -> io::
         .collect();
     let mut out = io::BufWriter::new(io::stdout().lock());
     if json {
-        serde_json::to_writer(&mut out, &snapshot)?;
-        writeln!(out)?;
+        writeln!(out, "{}", json_text(&snapshot)?)?;
     } else {
         writeln!(
             out,
@@ -364,5 +381,13 @@ mod tests {
             let cli = Cli::try_parse_from(args).unwrap();
             assert!(cli.demo && matches!(cli.command, Some(Command::Desktop)));
         }
+    }
+
+    #[test]
+    fn json_escapes_the_controls_a_terminal_acts_on() {
+        let name = "a\u{9b}31m\u{7f}\u{1b}é";
+        let text = super::json_text(&name).unwrap();
+        assert_eq!(text, r#""a\u009b31m\u007f\u001bé""#);
+        assert_eq!(serde_json::from_str::<String>(&text).unwrap(), name);
     }
 }
