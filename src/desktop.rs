@@ -197,6 +197,7 @@ impl Desktop {
             self.smart.poll(ctx, false, storage::smart);
         }
         if self.prefs.smooth
+            && wiz_ui::motion::on(ctx)
             && (matches!(self.page, Page::Performance | Page::Network)
                 || (self.page == Page::Processes && self.prefs.charts))
         {

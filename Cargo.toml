@@ -28,7 +28,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "4e139bf5e407676036b5a8597fd3d7a1aa93e11d", features = ["window"], optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "9498a7c296a7e24be325511460eaaaef43cf908c", features = ["window"], optional = true }
 wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "012f27d4b07d74f66b9180c3fa627867ffd4e2fe", features = ["raster"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
@@ -48,4 +48,4 @@ strip = "symbols"
 
 # Keeps the scale of the screen on Linux. See third-party/README.md in CoreWiz.
 [patch.crates-io]
-winit = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "4e139bf5e407676036b5a8597fd3d7a1aa93e11d" }
+winit = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "9498a7c296a7e24be325511460eaaaef43cf908c" }
