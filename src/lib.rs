@@ -14,6 +14,7 @@ use std::process::ExitCode;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
+use wiz_base::size::size;
 
 #[derive(Parser)]
 #[command(
@@ -207,19 +208,7 @@ impl Feed {
 /// JSON leaves DEL and the C1 controls as they are, and a terminal can act on them. The escaped
 /// form decodes to the same text.
 fn json_text(value: &impl serde::Serialize) -> serde_json::Result<String> {
-    let text = serde_json::to_string(value)?;
-    if !text.contains(char::is_control) {
-        return Ok(text);
-    }
-    let mut escaped = String::with_capacity(text.len() + 16);
-    for ch in text.chars() {
-        if ch.is_control() {
-            escaped.push_str(&format!("\\u{:04x}", ch as u32));
-        } else {
-            escaped.push(ch);
-        }
-    }
-    Ok(escaped)
+    serde_json::to_string(value).map(wiz_base::json_text::escape_controls)
 }
 
 fn print_list(json: bool, query: &str, sort: Sort, limit: Option<usize>) -> io::Result<()> {
@@ -252,8 +241,8 @@ fn print_list(json: bool, query: &str, sort: Sort, limit: Option<usize>) -> io::
                 task.id.pid,
                 task.cpu,
                 bytes(task.memory),
-                bytes(task.read_per_sec),
-                bytes(task.write_per_sec),
+                size(task.read_per_sec),
+                size(task.write_per_sec),
                 task.name.replace(char::is_control, " ")
             )?;
         }

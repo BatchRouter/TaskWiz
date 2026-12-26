@@ -91,6 +91,7 @@ pub fn rows<'a>(s: &'a Snapshot, query: &str, sort: Sort, descending: bool) -> V
     });
     list
 }
+/// Memory keeps binary units. Disk and network amounts use `wiz_base::size`.
 pub fn bytes(n: u64) -> String {
     let mut f = n as f64;
     for unit in ["B", "KiB", "MiB", "GiB", "TiB"] {

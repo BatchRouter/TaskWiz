@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{
     self, Align, Color32, Frame, Id, Layout, Margin, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2,
 };
+use wiz_base::size::size;
 use wiz_ui::{Button, Header, Icon, Palette, Product, fonts};
 
 use crate::Feed;
@@ -393,8 +394,8 @@ impl Desktop {
             [
                 format!("{:.1}%", s.cpu),
                 bytes(s.memory_used),
-                format!("{}/s", bytes(read)),
-                format!("{}/s", bytes(write)),
+                format!("{}/s", size(read)),
+                format!("{}/s", size(write)),
             ]
         });
         let titles = [
@@ -420,7 +421,7 @@ impl Desktop {
                 let description = match metric {
                     0 => "Across all logical cores".into(),
                     1 => memory_description.clone(),
-                    _ => format!("Chart max {}/s", bytes(chart_maximum as u64)),
+                    _ => format!("Chart max {}/s", size(chart_maximum as u64)),
                 };
                 ui.vertical(|ui| {
                     card(palette).show(ui, |ui| {
@@ -695,8 +696,8 @@ impl Desktop {
             ("CPU time", pages::duration(task.totals[0] / 1000)),
             ("CPU", format!("{:.1}%", task.cpu)),
             ("Memory", bytes(task.memory)),
-            ("Read rate", format!("{}/s", bytes(task.read_per_sec))),
-            ("Write rate", format!("{}/s", bytes(task.write_per_sec))),
+            ("Read rate", format!("{}/s", size(task.read_per_sec))),
+            ("Write rate", format!("{}/s", size(task.write_per_sec))),
             (
                 "Parent PID",
                 task.parent
@@ -1012,8 +1013,8 @@ fn process_row(
         task.id.pid.to_string(),
         format!("{:.1}%", task.cpu),
         bytes(task.memory),
-        bytes(task.read_per_sec),
-        bytes(task.write_per_sec),
+        size(task.read_per_sec),
+        size(task.write_per_sec),
         task.status.clone(),
         task.parent.map_or_else(|| "—".into(), |v| v.to_string()),
         pages::duration(task.runtime),
