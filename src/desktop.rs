@@ -28,7 +28,6 @@ pub fn run() -> Result<(), String> {
         .map_err(|error| format!("Could not load the TaskWiz icon: {error}"))?;
     let demo = crate::demo();
     let options = eframe::NativeOptions {
-        renderer: eframe::Renderer::Glow,
         viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
             .with_app_id("com.batchrouter.TaskWiz")
             .with_icon(icon)
@@ -36,7 +35,7 @@ pub fn run() -> Result<(), String> {
             .with_min_inner_size([620.0, 530.0]),
         ..Default::default()
     };
-    eframe::run_native(
+    wiz_ui::start::run(
         "TaskWiz",
         options,
         Box::new(move |creation| {
@@ -49,7 +48,6 @@ pub fn run() -> Result<(), String> {
             Ok(Box::new(Desktop::new(demo, ctx.clone())))
         }),
     )
-    .map_err(|error| error.to_string())
 }
 
 struct Desktop {
