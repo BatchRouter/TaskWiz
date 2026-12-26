@@ -195,7 +195,7 @@ impl Desktop {
                         &if i < 2 {
                             format!("{value:.1}%")
                         } else {
-                            format!("{}/s", bytes(value as u64))
+                            format!("{}/s", size(value as u64))
                         },
                         22.,
                     );
@@ -208,7 +208,7 @@ impl Desktop {
                             if i < 2 {
                                 "0 – 100%".into()
                             } else {
-                                format!("Max {}/s", bytes(max as u64))
+                                format!("Max {}/s", size(max as u64))
                             }
                         ),
                         p.muted,
@@ -344,13 +344,13 @@ impl Desktop {
                 pair(
                     ui,
                     "Receive / send",
-                    format!("{}/s   /   {}/s", bytes(a.rates[0]), bytes(a.rates[1])),
+                    format!("{}/s   /   {}/s", size(a.rates[0]), size(a.rates[1])),
                     p.accent,
                 );
                 pair(
                     ui,
                     "Total received / sent",
-                    format!("{}   /   {}", bytes(a.totals[0]), bytes(a.totals[1])),
+                    format!("{}   /   {}", size(a.totals[0]), size(a.totals[1])),
                     p.text,
                 );
                 pair(
@@ -433,8 +433,8 @@ impl Desktop {
                 cell_label(ui, cell, name, Align::Min, p.text);
                 for (i, text) in [
                     duration(app.totals[0] / 1000),
-                    bytes(app.totals[1]),
-                    bytes(app.totals[2]),
+                    size(app.totals[1]),
+                    size(app.totals[2]),
                     bytes(app.peak),
                 ]
                 .iter()
@@ -527,8 +527,8 @@ impl Desktop {
                             ui,
                             format!(
                                 "{} available of {}   ·   {}",
-                                bytes(d.free),
-                                bytes(d.total),
+                                size(d.free),
+                                size(d.total),
                                 d.detail
                             ),
                             p.muted,
@@ -541,8 +541,8 @@ impl Desktop {
                             ui,
                             format!(
                                 "Device counters   ·   {} read   ·   {} written",
-                                bytes(read),
-                                bytes(written)
+                                size(read),
+                                size(written)
                             ),
                             p.muted,
                         );

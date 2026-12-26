@@ -20,6 +20,7 @@ use std::io::{self, stdout};
 #[cfg(unix)]
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
+use wiz_base::size::size;
 
 const BG: Color = Color::Rgb(15, 23, 38);
 const PANEL: Color = Color::Rgb(24, 35, 54);
@@ -622,8 +623,8 @@ fn render_metrics(frame: &mut Frame<'_>, area: Rect, app: &App) {
     );
     frame.render_widget(
         Paragraph::new(vec![
-            Line::from(format!("Read   {}/s", bytes(app.process_read))),
-            Line::from(format!("Write  {}/s", bytes(app.process_write))),
+            Line::from(format!("Read   {}/s", size(app.process_read))),
+            Line::from(format!("Write  {}/s", size(app.process_write))),
         ])
         .block(panel(caption(" Process I/O "))),
         io_area,
@@ -726,8 +727,8 @@ fn task_cell(task: &Task, column: Sort) -> Cell<'static> {
         Sort::Pid => Cell::from(task.id.pid.to_string()).style(Style::new().fg(MUTED)),
         Sort::Cpu => Cell::from(format!("{:.1}%", task.cpu)).style(Style::new().fg(CYAN)),
         Sort::Memory => Cell::from(bytes(task.memory)).style(Style::new().fg(VIOLET)),
-        Sort::Read => Cell::from(bytes(task.read_per_sec)),
-        Sort::Write => Cell::from(bytes(task.write_per_sec)),
+        Sort::Read => Cell::from(size(task.read_per_sec)),
+        Sort::Write => Cell::from(size(task.write_per_sec)),
     }
 }
 
@@ -828,8 +829,8 @@ fn render_details(
         detail_line("State", clean(&task.status)),
         detail_line("CPU", format!("{:.1}%", task.cpu)),
         detail_line("Memory", bytes(task.memory)),
-        detail_line("Read", format!("{}/s", bytes(task.read_per_sec))),
-        detail_line("Write", format!("{}/s", bytes(task.write_per_sec))),
+        detail_line("Read", format!("{}/s", size(task.read_per_sec))),
+        detail_line("Write", format!("{}/s", size(task.write_per_sec))),
         Line::from(Span::styled("Executable", Style::new().fg(MUTED))),
         Line::from(if task.path.is_empty() {
             "Unavailable".into()

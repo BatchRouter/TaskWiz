@@ -3,5 +3,8 @@ Copyright (c) TaskWiz contributors
 
 TaskWiz is a BatchRouter project. https://batchrouter.com
 
-It uses the shared Wiz UI library from CoreWiz.
+It uses the shared Wiz UI library from DesignWiz.
+https://github.com/BatchRouter/DesignWiz
+
+It uses the shared Wiz helpers from CoreWiz.
 https://github.com/BatchRouter/CoreWiz

@@ -1,5 +1,7 @@
 use super::*;
 use std::path::PathBuf;
+use wiz_base::folders::{self, Base};
+use wiz_base::save;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, Hash)]
 pub enum Page {
@@ -62,18 +64,7 @@ impl Default for Preferences {
 }
 
 fn path() -> Option<PathBuf> {
-    let dir = |key| {
-        std::env::var_os(key)
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-    };
-    #[cfg(windows)]
-    let base = dir("LOCALAPPDATA");
-    #[cfg(target_os = "macos")]
-    let base = dir("HOME").map(|p| p.join("Library/Application Support"));
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let base = dir("XDG_CONFIG_HOME").or_else(|| dir("HOME").map(|p| p.join(".config")));
-    base.map(|p| p.join("TaskWiz").join("view.json"))
+    folders::base(Base::Local).map(|p| p.join("TaskWiz").join("view.json"))
 }
 
 impl Preferences {
@@ -102,26 +93,8 @@ impl Preferences {
     }
 
     fn save_to(&self, path: &std::path::Path) -> std::io::Result<()> {
-        use std::{fs, io::Write};
-        let directory = path.parent().unwrap();
-        fs::create_dir_all(directory)?;
-        let data = serde_json::to_vec_pretty(self)?;
-        let tmp = directory.join(format!(
-            ".view-{}-{}.tmp",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_nanos()
-        ));
-        let mut file = fs::File::create_new(&tmp)?;
-        let written = file.write_all(&data).and_then(|_| file.sync_all());
-        drop(file);
-        let result = written.and_then(|_| fs::rename(&tmp, path));
-        if result.is_err() {
-            let _ = fs::remove_file(tmp);
-        }
-        result
+        std::fs::create_dir_all(path.parent().unwrap())?;
+        save::replace(path, &serde_json::to_vec_pretty(self)?)
     }
 
     pub fn column_options(&mut self, ui: &mut Ui) {
