@@ -1,5 +1,6 @@
 use super::*;
 use services::Service;
+use wiz_ui::SearchField;
 
 pub fn duration(seconds: u64) -> String {
     format!(
@@ -10,32 +11,20 @@ pub fn duration(seconds: u64) -> String {
     )
 }
 
-pub fn section(ui: &mut Ui, p: Palette, title: &str, body: impl FnOnce(&mut Ui)) {
+pub fn section(ui: &mut Ui, title: &str, body: impl FnOnce(&mut Ui)) {
     ui.add_space(4.);
-    card(p).inner_margin(16).show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        heading(ui, title, 17.);
-        ui.add_space(2.);
-        body(ui);
-    });
+    card(ui, Some(title), body);
 }
 
 pub fn search(ui: &mut Ui, query: &mut String, page: Page, hint: &str) -> bool {
-    let width = (ui.available_width() - 62.).clamp(110., 236.);
-    let mut changed = ui
-        .add(
-            wiz_ui::text_edit(ui, query)
-                .id(Id::new(("search", page)))
-                .desired_width(width)
-                .hint_text(hint),
-        )
-        .on_hover_text("Search (Ctrl+F or ⌘F)")
-        .changed();
-    if !query.is_empty() && ui.add(Button::icon(Icon::Close, "Clear search")).clicked() {
-        query.clear();
-        changed = true;
-    }
-    changed
+    let width = (ui.available_width() - 8.).clamp(110., 236.);
+    ui.add(
+        SearchField::new(query, hint)
+            .id(Id::new(("search", page)))
+            .width(width),
+    )
+    .on_hover_text("Search (Ctrl+F or ⌘F)")
+    .changed()
 }
 
 fn pair(ui: &mut Ui, label: &str, value: impl Into<String>, color: Color32) {
@@ -58,14 +47,15 @@ fn bar(ui: &mut Ui, percent: f32, color: Color32) {
     );
 }
 
-fn result<'a, T: Send + 'static>(ui: &mut Ui, probe: &'a Probe<T>, p: Palette) -> Option<&'a T> {
+fn result<'a, T: Send + 'static>(ui: &mut Ui, probe: &'a Probe<T>) -> Option<&'a T> {
     if probe.busy() {
         wiz_ui::activity_bar(ui);
     }
     match probe.result.as_ref()? {
         Ok(v) => Some(v),
         Err(error) => {
-            caption(ui, error, p.muted);
+            // Often only something this computer does not have, such as smartctl.
+            let _ = Notice::warning(error).show(ui);
             None
         }
     }
@@ -142,11 +132,7 @@ impl Desktop {
                 Page::Storage | Page::Health | Page::Services | Page::Performance
             )
         {
-            caption(
-                ui,
-                "Updates are paused. Resume to load fresh system data.",
-                p.muted,
-            );
+            let _ = Notice::info("Updates are paused. Resume to load fresh system data.").show(ui);
         }
         egui::ScrollArea::vertical()
             .id_salt(("page-scroll", self.page))
@@ -186,10 +172,8 @@ impl Desktop {
                 } else {
                     throughput_ceiling(self, i)
                 };
-                card(p).show(ui, |ui| {
-                    ui.set_width(ui.available_width());
+                card(ui, Some(title), |ui| {
                     let value = self.history.back().map(|s| s.values[i]).unwrap_or_default();
-                    heading(ui, title, 15.);
                     heading(
                         ui,
                         &if i < 2 {
@@ -221,7 +205,9 @@ impl Desktop {
     fn performance(&self, ui: &mut Ui, p: Palette) {
         heading(ui, "Performance", 25.);
         let Some(s) = &self.snapshot else {
-            ui.label("Waiting for measurements…");
+            let _ = Empty::new(Icon::Map, "Waiting for measurements…", "")
+                .loading()
+                .show(ui);
             return;
         };
         let m = &s.machine;
@@ -231,7 +217,7 @@ impl Desktop {
             p.muted,
         );
         self.charts(ui, p, 0);
-        section(ui, p, "Logical processors", |ui| {
+        section(ui, "Logical processors", |ui| {
             let max_cols = (ui.available_width() / 110.).floor().clamp(2., 8.) as usize;
             let cols = m
                 .cores
@@ -251,7 +237,7 @@ impl Desktop {
                 });
             }
         });
-        section(ui, p, "System", |ui| {
+        section(ui, "System", |ui| {
             pair(
                 ui,
                 "Up time",
@@ -275,8 +261,8 @@ impl Desktop {
             pair(ui, "Processes", s.tasks.len().to_string(), p.text);
         });
         self.charts(ui, p, 2);
-        section(ui, p, "Graphics", |ui| {
-            if let Some(hw) = result(ui, &self.hardware, p) {
+        section(ui, "Graphics", |ui| {
+            if let Some(hw) = result(ui, &self.hardware) {
                 if hw.graphics.is_empty() {
                     caption(ui, "No graphics counters available.", p.muted);
                 }
@@ -319,11 +305,13 @@ impl Desktop {
             });
         });
         let Some(s) = &self.snapshot else {
-            ui.label("Waiting for measurements…");
+            let _ = Empty::new(Icon::Network, "Waiting for measurements…", "")
+                .loading()
+                .show(ui);
             return;
         };
         if s.machine.adapters.is_empty() {
-            ui.label("No network interfaces available.");
+            let _ = Empty::new(Icon::Network, "No network interfaces available.", "").show(ui);
             return;
         }
         caption(
@@ -339,7 +327,7 @@ impl Desktop {
                 continue;
             }
             count += 1;
-            section(ui, p, &a.name, |ui| {
+            section(ui, &a.name, |ui| {
                 caption(ui, format!("{}    {}", a.state, a.addresses), p.muted);
                 pair(
                     ui,
@@ -396,31 +384,19 @@ impl Desktop {
             }
         };
         rows.sort_by(|(a, x), (b, y)| key(y).cmp(&key(x)).then(a.cmp(b)));
-        section(ui, p, "Resource totals", |ui| {
+        section(ui, "Resource totals", |ui| {
             let width = ui.available_width();
             let value = (width * 0.175).min(142.);
-            let (mut cell, _) = ui.allocate_exact_size(vec2(width, 32.), Sense::hover());
-            cell.max.x -= value * 4.;
-            cell_label(ui, cell, "Name", Align::Min, p.muted);
-            for (i, label) in ["CPU time", "Read", "Written", "Peak RAM"]
-                .into_iter()
-                .enumerate()
-            {
-                cell.min.x = cell.max.x;
-                cell.max.x += value;
-                let label = fonts::weight(ui.ctx(), label, fonts::LABEL)
-                    .size(12.)
-                    .color(if i == self.history_sort {
-                        p.accent
-                    } else {
-                        p.muted
-                    });
-                if ui
-                    .put(cell, egui::Button::new(label).frame(false))
-                    .clicked()
-                {
-                    self.history_sort = i;
-                }
+            let mut header = vec![Column::plain("Name", width - value * 4.)];
+            header.extend(
+                ["CPU time", "Read", "Written", "Peak RAM"]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, title)| Column::new(i, title, value).right()),
+            );
+            // The largest is always on top, so a second click turns nothing around.
+            if let Some(column) = sort_header(ui, &header, self.history_sort, false) {
+                self.history_sort = column;
             }
             ui.separator();
             for (name, app) in &rows {
@@ -430,7 +406,7 @@ impl Desktop {
                 }
                 let mut cell = rect;
                 cell.max.x -= value * 4.;
-                cell_label(ui, cell, name, Align::Min, p.text);
+                cell_label(ui, cell.shrink2(vec2(8., 0.)), name, Align::Min, p.text);
                 for (i, text) in [
                     duration(app.totals[0] / 1000),
                     size(app.totals[1]),
@@ -444,9 +420,9 @@ impl Desktop {
                     cell.max.x += value;
                     cell_label(
                         ui,
-                        cell,
+                        cell.shrink2(vec2(8., 0.)),
                         text,
-                        Align::Center,
+                        Align::Max,
                         if i == self.history_sort {
                             p.accent
                         } else {
@@ -494,8 +470,8 @@ impl Desktop {
             ),
             p.muted,
         );
-        section(ui, p, "Mounted volumes", |ui| {
-            if let Some(list) = result(ui, &self.volumes, p) {
+        section(ui, "Mounted volumes", |ui| {
+            if let Some(list) = result(ui, &self.volumes) {
                 for (i, d) in list.iter().enumerate() {
                     if i > 0 {
                         ui.separator();
@@ -550,7 +526,7 @@ impl Desktop {
                 }
             }
         });
-        section(ui, p, "Physical drives  ·  SMART", |ui| {
+        section(ui, "Physical drives  ·  SMART", |ui| {
             caption(
                 ui,
                 "Read drive-reported health with smartctl. This does not start a self-test.",
@@ -563,7 +539,7 @@ impl Desktop {
                     p.muted,
                 );
             }
-            if let Some(list) = result(ui, &self.smart, p) {
+            if let Some(list) = result(ui, &self.smart) {
                 for d in list {
                     ui.separator();
                     let (label, color) = match d.passed {
@@ -588,7 +564,7 @@ impl Desktop {
 
     fn health(&self, ui: &mut Ui, p: Palette) {
         heading(ui, "Health", 25.);
-        section(ui, p, "Resource checks", |ui| {
+        section(ui, "Resource checks", |ui| {
             if let Some(s) = &self.snapshot {
                 if s.memory_total != 0 {
                     let available = s.memory_total.saturating_sub(s.memory_used);
@@ -618,7 +594,7 @@ impl Desktop {
                     );
                 }
             }
-            if let Some(list) = result(ui, &self.volumes, p) {
+            if let Some(list) = result(ui, &self.volumes) {
                 for v in list {
                     if let Some(used) = v.used_percent() {
                         let warn = used >= self.prefs.warn as f32;
@@ -638,7 +614,7 @@ impl Desktop {
                     }
                 }
             }
-            if let Some(list) = result(ui, &self.smart, p) {
+            if let Some(list) = result(ui, &self.smart) {
                 let failed = list.iter().filter(|d| d.passed == Some(false)).count();
                 let unknown = list.iter().filter(|d| d.passed.is_none()).count();
                 pair(
@@ -655,8 +631,8 @@ impl Desktop {
                 caption(ui, "Open Storage to check SMART status.", p.muted);
             }
         });
-        section(ui, p, "Temperatures", |ui| {
-            if let Some(h) = result(ui, &self.hardware, p) {
+        section(ui, "Temperatures", |ui| {
+            if let Some(h) = result(ui, &self.hardware) {
                 if h.sensors.is_empty() {
                     caption(ui, "No accessible temperature sensors.", p.muted);
                 }
@@ -720,7 +696,7 @@ impl Desktop {
             }
             wiz_ui::switch(ui, &mut self.prefs.running, "Running only");
         });
-        let Some(list) = result(ui, &self.services, p) else {
+        let Some(list) = result(ui, &self.services) else {
             return;
         };
         let query = self.service_query.trim().to_lowercase();
@@ -754,10 +730,9 @@ impl Desktop {
             p.muted,
         );
         if visible.is_empty() {
-            ui.label("No services match these filters.");
+            let _ = Empty::new(Icon::Search, "No services match these filters.", "").show(ui);
         } else {
-            card(p).show(ui, |ui| {
-                ui.set_width(ui.available_width());
+            card(ui, None, |ui| {
                 ui.spacing_mut().item_spacing.y = 4.;
                 for (i, s) in visible.iter().enumerate() {
                     if i > 0 {

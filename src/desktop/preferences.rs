@@ -2,6 +2,7 @@ use super::*;
 use std::path::PathBuf;
 use wiz_base::folders::{self, Base};
 use wiz_base::save;
+use wiz_ui::settings::settings_card;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, Hash)]
 pub enum Page {
@@ -172,28 +173,28 @@ impl Desktop {
             },
             p.muted,
         );
-        section(ui, p, "Live updates", |ui| {
+        settings_card(ui, "Live updates", None, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for (ms, name) in [(500, "0.5 s"), (1000, "1 s"), (2000, "2 s"), (5000, "5 s")] {
                     wiz_ui::radio_value(ui, &mut self.prefs.interval, ms, name);
                 }
             });
             wiz_ui::switch(ui, &mut self.prefs.smooth, "Smooth chart scrolling");
-            heading(ui, "Chart history", 15.);
+            ui.label("Chart history");
             ui.horizontal_wrapped(|ui| {
                 for (s, name) in [(30, "30 seconds"), (60, "1 minute"), (300, "5 minutes")] {
                     wiz_ui::radio_value(ui, &mut self.prefs.seconds, s, name);
                 }
             });
         });
-        section(ui, p, "Process list", |ui| {
+        settings_card(ui, "Process list", None, |ui| {
             wiz_ui::switch(ui, &mut self.prefs.compact, "Compact rows");
             wiz_ui::switch(ui, &mut self.prefs.charts, "Activity charts");
             wiz_ui::switch(ui, &mut self.prefs.details, "Details pane in wide windows");
-            heading(ui, "Visible columns", 15.);
+            ui.label("Visible columns");
             ui.horizontal_wrapped(|ui| self.prefs.column_options(ui));
         });
-        section(ui, p, "Navigation and alerts", |ui| {
+        settings_card(ui, "Navigation and alerts", None, |ui| {
             wiz_ui::switch(
                 ui,
                 &mut self.prefs.sidebar,
@@ -204,7 +205,7 @@ impl Desktop {
                 ui.label("Warn when a volume reaches");
                 ui.add(wiz_ui::Slider::new(&mut self.prefs.warn, 50..=99).unit("%"));
             });
-            heading(ui, "Open TaskWiz on", 15.);
+            ui.label("Open TaskWiz on");
             ui.horizontal_wrapped(|ui| {
                 for (page, _, title) in Page::ALL.into_iter().take(7) {
                     wiz_ui::radio_value(ui, &mut self.prefs.start, page, title);
