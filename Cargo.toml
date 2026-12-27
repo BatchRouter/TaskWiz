@@ -28,8 +28,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ab0aaabb900620be6ede79d51b0ab5e8d8651d86", optional = true }
-wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "012f27d4b07d74f66b9180c3fa627867ffd4e2fe", features = ["raster"], optional = true }
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "11f8056e75755732e04341b75e6b49dd59f92f39", default-features = false }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b00504cd3deda33c8efdb2a5f45af72f492a37a1", features = ["window"], optional = true }
+wiz-icons = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b00504cd3deda33c8efdb2a5f45af72f492a37a1", features = ["raster"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_RemoteDesktop"] }
@@ -46,6 +47,6 @@ debug = 0
 [profile.release]
 strip = "symbols"
 
-# Keeps the scale of the screen on Linux. See third-party/README.md in CoreWiz.
+# Keeps the scale of the screen on Linux. See third-party/README.md in DesignWiz.
 [patch.crates-io]
-winit = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ab0aaabb900620be6ede79d51b0ab5e8d8651d86" }
+winit = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b00504cd3deda33c8efdb2a5f45af72f492a37a1" }

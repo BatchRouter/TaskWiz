@@ -22,6 +22,11 @@ section = "utils"
 # Never change it: an update finds the installed copy by this id.
 id = "540F6471-C7BE-43E7-984A-8CEA733073D7"
 
+[install]
+website = true
+path = true
+shortcut-minimized = true
+
 [test]
 desktop-command = "twz desktop"
 install = [

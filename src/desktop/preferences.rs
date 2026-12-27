@@ -1,5 +1,8 @@
 use super::*;
 use std::path::PathBuf;
+use wiz_base::folders::{self, Base};
+use wiz_base::save;
+use wiz_ui::settings::settings_card;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize, Hash)]
 pub enum Page {
@@ -62,18 +65,7 @@ impl Default for Preferences {
 }
 
 fn path() -> Option<PathBuf> {
-    let dir = |key| {
-        std::env::var_os(key)
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-    };
-    #[cfg(windows)]
-    let base = dir("LOCALAPPDATA");
-    #[cfg(target_os = "macos")]
-    let base = dir("HOME").map(|p| p.join("Library/Application Support"));
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let base = dir("XDG_CONFIG_HOME").or_else(|| dir("HOME").map(|p| p.join(".config")));
-    base.map(|p| p.join("TaskWiz").join("view.json"))
+    folders::base(Base::Local).map(|p| p.join("TaskWiz").join("view.json"))
 }
 
 impl Preferences {
@@ -102,26 +94,8 @@ impl Preferences {
     }
 
     fn save_to(&self, path: &std::path::Path) -> std::io::Result<()> {
-        use std::{fs, io::Write};
-        let directory = path.parent().unwrap();
-        fs::create_dir_all(directory)?;
-        let data = serde_json::to_vec_pretty(self)?;
-        let tmp = directory.join(format!(
-            ".view-{}-{}.tmp",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_nanos()
-        ));
-        let mut file = fs::File::create_new(&tmp)?;
-        let written = file.write_all(&data).and_then(|_| file.sync_all());
-        drop(file);
-        let result = written.and_then(|_| fs::rename(&tmp, path));
-        if result.is_err() {
-            let _ = fs::remove_file(tmp);
-        }
-        result
+        std::fs::create_dir_all(path.parent().unwrap())?;
+        save::replace(path, &serde_json::to_vec_pretty(self)?)
     }
 
     pub fn column_options(&mut self, ui: &mut Ui) {
@@ -199,28 +173,28 @@ impl Desktop {
             },
             p.muted,
         );
-        section(ui, p, "Live updates", |ui| {
+        settings_card(ui, "Live updates", None, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for (ms, name) in [(500, "0.5 s"), (1000, "1 s"), (2000, "2 s"), (5000, "5 s")] {
                     wiz_ui::radio_value(ui, &mut self.prefs.interval, ms, name);
                 }
             });
             wiz_ui::switch(ui, &mut self.prefs.smooth, "Smooth chart scrolling");
-            heading(ui, "Chart history", 15.);
+            ui.label("Chart history");
             ui.horizontal_wrapped(|ui| {
                 for (s, name) in [(30, "30 seconds"), (60, "1 minute"), (300, "5 minutes")] {
                     wiz_ui::radio_value(ui, &mut self.prefs.seconds, s, name);
                 }
             });
         });
-        section(ui, p, "Process list", |ui| {
+        settings_card(ui, "Process list", None, |ui| {
             wiz_ui::switch(ui, &mut self.prefs.compact, "Compact rows");
             wiz_ui::switch(ui, &mut self.prefs.charts, "Activity charts");
             wiz_ui::switch(ui, &mut self.prefs.details, "Details pane in wide windows");
-            heading(ui, "Visible columns", 15.);
+            ui.label("Visible columns");
             ui.horizontal_wrapped(|ui| self.prefs.column_options(ui));
         });
-        section(ui, p, "Navigation and alerts", |ui| {
+        settings_card(ui, "Navigation and alerts", None, |ui| {
             wiz_ui::switch(
                 ui,
                 &mut self.prefs.sidebar,
@@ -231,7 +205,7 @@ impl Desktop {
                 ui.label("Warn when a volume reaches");
                 ui.add(wiz_ui::Slider::new(&mut self.prefs.warn, 50..=99).unit("%"));
             });
-            heading(ui, "Open TaskWiz on", 15.);
+            ui.label("Open TaskWiz on");
             ui.horizontal_wrapped(|ui| {
                 for (page, _, title) in Page::ALL.into_iter().take(7) {
                     wiz_ui::radio_value(ui, &mut self.prefs.start, page, title);
