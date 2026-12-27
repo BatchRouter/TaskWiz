@@ -717,7 +717,7 @@ fn table_columns(width: u16, sort: Sort) -> Vec<Sort> {
 fn clean(value: &str) -> String {
     value
         .chars()
-        .filter(|character| !character.is_control())
+        .filter(|&character| !wiz_base::terminal::misleading(character))
         .collect()
 }
 
