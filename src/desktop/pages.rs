@@ -54,7 +54,8 @@ fn result<'a, T: Send + 'static>(ui: &mut Ui, probe: &'a Probe<T>) -> Option<&'a
     match probe.result.as_ref()? {
         Ok(v) => Some(v),
         Err(error) => {
-            let _ = Notice::error(error).show(ui);
+            // Often only something this computer does not have, such as smartctl.
+            let _ = Notice::warning(error).show(ui);
             None
         }
     }
