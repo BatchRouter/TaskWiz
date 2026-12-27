@@ -4,7 +4,7 @@ mod preferences;
 mod probe;
 mod services;
 mod storage;
-use pages::{Hardware, search, section};
+use pages::{Hardware, search};
 use preferences::{Page, Preferences};
 use probe::Probe;
 use std::collections::{HashMap, VecDeque};
@@ -14,7 +14,10 @@ use eframe::egui::{
     self, Align, Color32, Frame, Id, Layout, Margin, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2,
 };
 use wiz_base::size::size;
-use wiz_ui::{Button, Header, Icon, Palette, Product, fonts};
+use wiz_ui::{
+    Button, Column, Dialog, Empty, Header, Icon, Notice, NoticeAnswer, Palette, Product, card,
+    fonts, sort_header,
+};
 
 use crate::Feed;
 use crate::model::{Identity, Snapshot, Sort, Task, bytes, rows};
@@ -84,7 +87,6 @@ struct Desktop {
 struct PendingEnd {
     id: Identity,
     name: String,
-    focus_cancel: bool,
 }
 
 struct Sample {
@@ -243,7 +245,7 @@ impl Desktop {
         self.header(root, palette);
         self.navigation(root, palette);
         let mut dismiss = false;
-        if let Some((notice, error)) = &self.notice {
+        if let Some((message, error)) = &self.notice {
             egui::Panel::bottom("task-action-result")
                 .resizable(false)
                 .frame(
@@ -252,18 +254,12 @@ impl Desktop {
                         .inner_margin(Margin::symmetric(20, 6)),
                 )
                 .show_inside(root, |ui| {
-                    ui.horizontal(|ui| {
-                        dismiss = ui.add(Button::icon(Icon::Close, "Dismiss")).clicked();
-                        let color = if *error {
-                            ui.visuals().error_fg_color
-                        } else {
-                            palette.text
-                        };
-                        ui.add(
-                            egui::Label::new(egui::RichText::new(notice).color(color)).truncate(),
-                        )
-                        .on_hover_text(notice);
-                    });
+                    let notice = if *error {
+                        Notice::error(message)
+                    } else {
+                        Notice::success(message)
+                    };
+                    dismiss = matches!(notice.dismissible().show(ui), Some(NoticeAnswer::Dismiss));
                 });
         }
         if dismiss {
@@ -319,7 +315,7 @@ impl Desktop {
         if self.compact_details && self.pending_end.is_none() {
             let ctx = root.ctx();
             let response = egui::Modal::new(Id::new("compact-process-details"))
-                .frame(card(palette).inner_margin(18))
+                .frame(tile(palette).inner_margin(18))
                 .show(ctx, |ui| {
                     ui.set_width(356.0);
                     self.details_panel_contents(ui, palette, true)
@@ -329,7 +325,7 @@ impl Desktop {
             }
         }
         if confirm_open {
-            self.confirm_end(root.ctx(), palette);
+            self.confirm_end(root.ctx());
         }
     }
 
@@ -424,7 +420,7 @@ impl Desktop {
                     _ => format!("Chart max {}/s", size(chart_maximum as u64)),
                 };
                 ui.vertical(|ui| {
-                    card(palette).show(ui, |ui| {
+                    tile(palette).show(ui, |ui| {
                         ui.set_width(width - 26.0);
                         ui.set_max_width(width - 26.0);
                         caption(ui, titles[metric], palette.muted);
@@ -486,8 +482,7 @@ impl Desktop {
         let mut chosen = None;
         let mut new_sort = None;
 
-        card(palette).show(ui, |ui| {
-            ui.set_width(ui.available_width());
+        card(ui, None, |ui| {
             ui.horizontal(|ui| {
                 heading(
                     ui,
@@ -514,64 +509,38 @@ impl Desktop {
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
                     ui.set_width(width);
-                    let (header, _) = ui.allocate_exact_size(vec2(width, 32.0), Sense::hover());
-                    ui.painter().rect_filled(header, 5, palette.surface);
-                    ui.scope(|ui| {
-                        ui.spacing_mut().button_padding = vec2(5.0, 0.0);
-                        for (column, label) in [
-                            "Name",
-                            "PID",
-                            "CPU",
-                            "Memory",
-                            "Read/s",
-                            "Write/s",
-                            "Status",
-                            "Parent PID",
-                            "Run time",
-                        ]
-                        .into_iter()
-                        .enumerate()
-                        {
-                            if columns.widths[column] == 0. {
-                                continue;
-                            }
-                            let Some(&field) = Sort::ALL.get(column) else {
-                                cell_label(
-                                    ui,
-                                    columns.cell(header, column),
-                                    label,
-                                    Align::Center,
-                                    palette.muted,
-                                );
-                                continue;
-                            };
-                            let current = self.sort == field;
-                            let name = match (current, self.descending) {
-                                (true, true) => format!("{} ↓", field.label()),
-                                (true, false) => format!("{} ↑", field.label()),
-                                (false, _) => field.label().into(),
-                            };
-                            let text = fonts::weight(ui.ctx(), name, fonts::LABEL)
-                                .size(12.0)
-                                .color(if current {
-                                    palette.accent
-                                } else {
-                                    palette.muted
-                                });
-                            let mut cell = columns.cell(header, column);
-                            if column == 0 {
-                                cell.min.x += 25.0;
-                                cell.max.x = cell.min.x + 68.0;
-                            }
-                            if ui
-                                .put(cell, egui::Button::new(text).frame(false).truncate())
-                                .on_hover_text(format!("Sort by {}", field.label()))
-                                .clicked()
-                            {
-                                new_sort = Some(field);
-                            }
+                    let header: Vec<_> = [
+                        "Name",
+                        "PID",
+                        "CPU",
+                        "Memory",
+                        "Read/s",
+                        "Write/s",
+                        "Status",
+                        "Parent PID",
+                        "Run time",
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, title)| {
+                        let size = columns.widths[index];
+                        let column = match Sort::ALL.get(index) {
+                            Some(&field) => Column::new(Some(field), title, size),
+                            None => Column::plain(title, size),
+                        };
+                        // Names and states start their column, numbers end it.
+                        if matches!(title, "Name" | "Status") {
+                            column
+                        } else {
+                            column.right()
                         }
-                    });
+                    })
+                    .collect();
+                    if let Some(Some(field)) =
+                        sort_header(ui, &header, Some(self.sort), !self.descending)
+                    {
+                        new_sort = Some(field);
+                    }
 
                     let height = ui.available_height().max(80.0);
                     if let Some(snapshot) = self.snapshot.as_ref().filter(|_| !list.is_empty()) {
@@ -605,15 +574,26 @@ impl Desktop {
                             vec2(width, height),
                             Layout::centered_and_justified(egui::Direction::TopDown),
                             |ui| {
-                                caption(
-                                    ui,
+                                let empty =
                                     match (self.snapshot.is_some(), self.query.trim().is_empty()) {
-                                        (false, _) => "Waiting for the first process sample…",
-                                        (true, true) => "No processes available.",
-                                        (true, false) => "No processes match this search.",
-                                    },
-                                    palette.muted,
-                                );
+                                        (false, _) => Empty::new(
+                                            Icon::Application,
+                                            "Waiting for the first process sample…",
+                                            "",
+                                        )
+                                        .loading(),
+                                        (true, true) => Empty::new(
+                                            Icon::Application,
+                                            "No processes available.",
+                                            "",
+                                        ),
+                                        (true, false) => Empty::new(
+                                            Icon::Search,
+                                            "No processes match this search.",
+                                            "",
+                                        ),
+                                    };
+                                let _ = empty.show(ui);
                             },
                         );
                     }
@@ -638,8 +618,7 @@ impl Desktop {
     }
 
     fn details_panel(&mut self, ui: &mut Ui, palette: Palette) {
-        card(palette).show(ui, |ui| {
-            ui.set_width(ui.available_width());
+        card(ui, None, |ui| {
             self.details_panel_contents(ui, palette, false);
         });
     }
@@ -659,18 +638,18 @@ impl Desktop {
         });
         ui.add_space(14.0);
         let Some(task) = self.selected() else {
-            caption(
-                ui,
+            let _ = Empty::new(
+                Icon::Application,
+                "No process selected",
                 "Select a process to see its resource usage and executable path.",
-                palette.muted,
-            );
+            )
+            .show(ui);
             return close;
         };
         let unavailable = self.end_disabled(task);
         let pending = PendingEnd {
             id: task.id,
             name: task.name.clone(),
-            focus_cancel: true,
         };
         ui.add(
             egui::Label::new(fonts::weight(ui.ctx(), &task.name, fonts::HEADING).size(19.0))
@@ -750,7 +729,7 @@ impl Desktop {
         close
     }
 
-    fn confirm_end(&mut self, ctx: &egui::Context, palette: Palette) {
+    fn confirm_end(&mut self, ctx: &egui::Context) {
         let Some(pending) = &self.pending_end else {
             return;
         };
@@ -759,46 +738,26 @@ impl Desktop {
             .as_ref()
             .and_then(|snapshot| find_task(snapshot, pending.id))
             .is_some_and(|task| self.end_disabled(task).is_none());
-        let ui_frame = card(palette).inner_margin(20);
-        let response = egui::Modal::new(Id::new("confirm-end-process"))
-            .frame(ui_frame)
-            .show(ctx, |ui| {
-                ui.set_width(364.0);
-                heading(ui, "End process?", 20.0);
+        let answer = Dialog::new("End process?", "")
+            .yes("End process")
+            .no("Cancel")
+            .danger()
+            .ready(can_end)
+            .show_with(ctx, |ui| {
                 ui.add(
                     egui::Label::new(fonts::weight(ui.ctx(), &pending.name, fonts::LABEL))
                         .truncate(),
                 )
                 .on_hover_text(&pending.name);
-                caption(ui, format!("PID {}", pending.id.pid), palette.muted);
+                let muted = wiz_ui::palette(ui.ctx()).muted;
+                caption(ui, format!("PID {}", pending.id.pid), muted);
                 ui.label(if can_end {
                     "Unsaved work in this process may be lost."
                 } else {
                     "This process is no longer available to end."
                 });
-                ui.add_space(8.0);
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let danger = ui.visuals().error_fg_color;
-                    let end = ui.add_enabled(
-                        can_end,
-                        egui::Button::new(
-                            egui::RichText::new("End process").color(danger).strong(),
-                        )
-                        .stroke(Stroke::new(1.0_f32, danger)),
-                    );
-                    let cancel = ui.add(Button::secondary(Icon::Close, "Cancel"));
-                    if pending.focus_cancel {
-                        cancel.request_focus();
-                    }
-                    (end.clicked(), cancel.clicked())
-                })
-                .inner
             });
-        let (confirm, cancel) = response.inner;
-        if let Some(pending) = &mut self.pending_end {
-            pending.focus_cancel = false;
-        }
-        if confirm && can_end {
+        if answer == Some(true) && can_end {
             let pending = self
                 .pending_end
                 .take()
@@ -821,7 +780,7 @@ impl Desktop {
             };
             self.notice = Some((message, error));
             ctx.request_repaint();
-        } else if cancel || response.should_close() {
+        } else if answer == Some(false) {
             self.pending_end = None;
             ctx.request_repaint();
         }
@@ -1094,11 +1053,12 @@ fn process_row(
         } else {
             palette.muted
         };
+        // Under its column's name in the header.
         cell_label(
             ui,
-            columns.cell(row, index + 1).shrink2(vec2(2.0, 0.0)),
+            columns.cell(row, index + 1).shrink2(vec2(8.0, 0.0)),
             value,
-            Align::Center,
+            if index == 5 { Align::Min } else { Align::Max },
             color,
         );
     }
@@ -1204,7 +1164,8 @@ fn cell_label(ui: &mut Ui, rect: Rect, text: &str, align: Align, color: Color32)
     );
 }
 
-fn card(palette: Palette) -> Frame {
+/// Tighter than the shared card, so that four readings fit beside each other.
+fn tile(palette: Palette) -> Frame {
     Frame::new()
         .fill(palette.panel)
         .stroke(Stroke::new(1.0_f32, palette.line))
@@ -1324,7 +1285,7 @@ mod tests {
                 "Process reads",
                 "Process writes",
                 "Processes",
-                "Write/s",
+                "Sort by Write/s",
             ];
             if width >= WIDE_LAYOUT {
                 labels.push("Process details");
