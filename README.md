@@ -101,6 +101,8 @@ Use `twz list --demo --json` to compare output on the same simulated processes. 
 
 ## Build from source
 
+Keep `wiz-ui`, `wiz-icons` and the Linux `winit` patch on the same DesignWiz revision. After updating the lockfile, check that process icons and text scale together in the desktop app.
+
 ### Build and test
 
 Use Rust 1.95 or later. On Linux you also need the packages that [BuildWiz](https://github.com/BatchRouter/BuildWiz/blob/main/scripts/app.py) lists as `LINUX_BUILD`.
