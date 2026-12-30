@@ -4,11 +4,11 @@
 
 ## Install
 
-**[Download the universal installer for TaskWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
+**[Download the universal installer for TaskWiz (.ewz)](https://github.com/BatchRouter/TaskWiz/releases/latest/download/TaskWiz-Setup.ewz)**
 
 Windows, macOS and Linux, on x64 and ARM64.
 
-Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick TaskWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). To install several apps at once, use [StoreWiz](https://batchrouter.github.io/StoreWiz/). Native downloads are also available below. [Installer SHA-256 checksums](https://github.com/BatchRouter/TaskWiz/releases/latest/download/SHA256SUMS)
 
 ---
 
@@ -61,7 +61,7 @@ twz desktop --demo
 | r | Reverse the sort |
 | p | Pause or resume the display |
 | Enter | Show process details |
-| Delete | Review the process before ending it. Y confirms and Esc cancels |
+| Delete | Resume with p if paused, then review the process. Y confirms and Esc cancels |
 | ? | Open keyboard help |
 | q or Ctrl+C | Quit |
 
@@ -92,6 +92,8 @@ In the desktop app, click a heading to sort, then choose a row to see its execut
 ### End a process
 
 Save work and try the app’s normal Quit command first. Ending a process can lose unsaved work. Review the process name and PID before confirming. TaskWiz checks its creation time again to avoid acting on a different program that reused the PID.
+
+The terminal quotes process names with control or direction characters and shows those characters as escapes. JSON preserves the original name when decoded.
 
 On Windows, TaskWiz checks the session and excludes critical and protected processes. On supported Linux kernels it sends SIGTERM to an eligible process belonging to the current user. The app can respond by cleaning up or declining to exit. macOS currently supports monitoring only. Neither interface requests administrator access. The snapshot command cannot end a process.
 
