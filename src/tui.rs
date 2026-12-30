@@ -8,7 +8,7 @@ use crossterm::terminal::{
 };
 use ratatui::backend::CrosstermBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
-use ratatui::style::{Color, Modifier, Style, Stylize};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
     Block, Borders, Cell, Clear, HighlightSpacing, Paragraph, Row, Sparkline, Table, TableState,
@@ -331,6 +331,10 @@ impl App {
             self.status = Some(Status::info("End Task is disabled in demo mode."));
             return;
         }
+        if self.paused {
+            self.status = Some(Status::info("Press p to resume before ending a process."));
+            return;
+        }
         if !self.can_show_confirmation {
             self.status = Some(Status::error("Resize the terminal to confirm End Task."));
             return;
@@ -402,7 +406,7 @@ impl App {
                     self.reselect();
                 }
                 KeyCode::Char(character)
-                    if !character.is_control()
+                    if !wiz_base::terminal::misleading(character)
                         && !key.modifiers.intersects(
                             KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SUPER,
                         )
@@ -451,7 +455,10 @@ impl App {
                 KeyCode::Char(c @ '1'..='6') => {
                     self.set_sort(Sort::ALL[(c as usize) - ('1' as usize)])
                 }
-                KeyCode::Char('p') => self.paused = !self.paused,
+                KeyCode::Char('p') => {
+                    self.paused = !self.paused;
+                    self.status = None;
+                }
                 KeyCode::Enter | KeyCode::Char('d') => {
                     if let Some(id) = self.selected {
                         self.mode = Mode::Details(id, 0);
@@ -715,10 +722,7 @@ fn table_columns(width: u16, sort: Sort) -> Vec<Sort> {
 }
 
 fn clean(value: &str) -> String {
-    value
-        .chars()
-        .filter(|&character| !wiz_base::terminal::misleading(character))
-        .collect()
+    wiz_base::terminal::quoted(value).into_owned()
 }
 
 fn task_cell(task: &Task, column: Sort) -> Cell<'static> {
@@ -930,7 +934,7 @@ fn render_mode(frame: &mut Frame<'_>, area: Rect, app: &App) {
                     detail_line("/", "Filter by name or PID".into()),
                     detail_line("p", "Pause or resume the live list".into()),
                     detail_line("Enter", "Show process details".into()),
-                    detail_line("Delete", "Review End Task".into()),
+                    detail_line("Delete", "Review End Task while live".into()),
                     detail_line("q / Ctrl+C", "Quit".into()),
                     detail_line("Esc", "Close this window".into()),
                 ])
@@ -1061,6 +1065,29 @@ mod tests {
         press(&mut app, KeyCode::Esc);
         assert_eq!(app.query, "1");
         assert_eq!(app.selected.unwrap().pid, 12);
+    }
+
+    #[test]
+    fn paused_view_cannot_end_a_task_and_names_keep_visible_boundaries() {
+        let mut app = App::new(false);
+        app.update(snapshot(vec![task(42, 1, "ab\u{202e}cd", 1.0)]));
+        let screen = draw(&mut app, 100, 24);
+        assert!(screen.contains(r"ab\u{202e}cd"));
+        assert!(!screen.contains('\u{202e}'));
+        press(&mut app, KeyCode::Char('/'));
+        press(&mut app, KeyCode::Char('\u{2067}'));
+        assert!(app.query.is_empty());
+        press(&mut app, KeyCode::Esc);
+        press(&mut app, KeyCode::Char('p'));
+        press(&mut app, KeyCode::Delete);
+        assert!(draw(&mut app, 100, 24).contains("Press p to resume"));
+        assert_eq!(press(&mut app, KeyCode::Char('y')), Action::Continue);
+        press(&mut app, KeyCode::Char('p'));
+        press(&mut app, KeyCode::Delete);
+        let screen = draw(&mut app, 100, 24);
+        assert!(screen.contains("PID 42"));
+        assert!(screen.contains(r"ab\u{202e}cd"));
+        assert_eq!(press(&mut app, KeyCode::Esc), Action::Continue);
     }
 
     #[test]

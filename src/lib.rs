@@ -243,7 +243,7 @@ fn print_list(json: bool, query: &str, sort: Sort, limit: Option<usize>) -> io::
                 bytes(task.memory),
                 size(task.read_per_sec),
                 size(task.write_per_sec),
-                task.name.replace(wiz_base::terminal::misleading, " ")
+                wiz_base::terminal::quoted(&task.name)
             )?;
         }
     }
